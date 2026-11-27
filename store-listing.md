@@ -44,6 +44,28 @@ SUV, 스포츠카, 세단, 승합차 중 마음에 드는 차로 달려보세요
 
 ---
 
+## 릴리스 노트 — 3.0.9 (versionCode 25)
+
+Play Console의 "이 버전의 새로운 기능" 칸에 그대로 붙여 넣으세요 (언어별 500자 이내: 한국어 177자, 영어 352자). 3.0.6·3.0.7은 올리지 않아 그 내용(도로·난이도)을 이 버전에 합쳤습니다.
+
+<ko-KR>
+도로와 난이도를 다듬었어요!
+• 처음부터 더 빨리 달리고, 장애물이 도로 전체에 골고루 나와요
+• 오래 달릴수록 더 어려워져요: 속도가 오르고 장애물 줄(게이트)이 나와요
+• 도로가 화면 폭 가득 넓어지고, 서울·도쿄·뉴욕·파리 배경을 새로 그렸어요
+• 순위표에서 같은 개발자의 새 게임 "요리조리 런"을 만나 보세요
+</ko-KR>
+
+<en-US>
+Road and difficulty polish!
+• Faster from the very start, with obstacles spread across the whole road
+• The longer you survive, the harder it gets: faster speed and walls of obstacles with one open lane
+• The road fills the screen, with all-new backdrops for Seoul, Tokyo, New York and Paris
+• Check out our new game "Yorijori Run" from the leaderboard
+</en-US>
+
+---
+
 ## 릴리스 노트 — 3.0.8 (versionCode 24)
 
 Play Console의 "이 버전의 새로운 기능" 칸에 그대로 붙여 넣으세요 (언어별 500자 이내: 한국어 90자, 영어 148자). 3.0.7을 올리지 않았다면 3.0.7 노트의 항목을 아래에 이어 붙이세요.
