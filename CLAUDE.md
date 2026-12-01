@@ -40,7 +40,10 @@ Android 앱(Kotlin, Jetpack Compose)과 웹 버전(HTML5/JS)이 같은 엔진 �
 - 앱 테스트: `JAVA_HOME="C:\Program Files\Android\Android Studio\jbr" ./gradlew.bat :app:testDebugUnitTest`
 - 웹 테스트: `node --test web/test/highway.test.mjs` (폴더가 아니라 파일을 지정해야 한다)
 - 난이도 측정: `RUNS=30 CAP=600 REACTIONS=0.2,0.35,0.5 node tools/difficulty-planner.mjs` — 앞을 내다보는 봇의 생존 시간(값이 클수록 약한 플레이어)
-- 웹 화면 확인: `web/`를 로컬 정적 서버로 띄워 브라우저에서 본다. 안드로이드 기기나 에뮬레이터가 없어서 앱 화면은 직접 확인하지 못한다는 점을 결과 보고에 밝힌다.
+- 웹 화면 확인: `web/`를 로컬 정적 서버로 띄워 브라우저에서 본다.
+- 앱 화면 확인: 에뮬레이터 `D:\Dev\Android\Sdk\emulator\emulator.exe -avd trifortune_en`(Android 16, Google APIs)에 디버그 APK를 설치한다. Git Bash에서는 `MSYS_NO_PATHCONV=1`을 켜고 adb를 쓴다. 소리는 끄고 시작한다.
+  USB로 연결된 실제 폰은 다른 세션이 쓸 수 있으니 건드리지 않는다. 언어는 `adb shell cmd locale set-app-locales com.khcompany.lanedash --locales ko-KR|en-US`.
+  유럽 동의 창은 디버그 빌드에서 `adb shell am start -n com.khcompany.lanedash/.MainActivity --es ump_geo eea --ez ump_reset true`(유럽 밖은 `other`)로 확인한다.
 
 ## 배포 순서
 
