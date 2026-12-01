@@ -11,7 +11,7 @@ class RelatedAppsTest {
     private val sample = """
         {
           "groups": [
-            { "id": "racing", "apps": ["lanedash", "yorijorirun", "nowhere"] },
+            { "id": "racing", "apps": ["lanedash", "yorijorirun", "nowhere", "halfen"] },
             { "id": "other", "apps": ["store", "yorijorirun", "lanedash"] },
             { "id": "unrelated", "apps": ["x"] }
           ],
@@ -19,6 +19,7 @@ class RelatedAppsTest {
             "lanedash": { "name": "Lane Dash", "tagline": "a", "package": "com.khcompany.lanedash", "public": true, "web": "https://w/l", "icon": null },
             "yorijorirun": { "name": "요리조리 런", "name_en": "Yorijori Run", "tagline_en": "B", "tagline": "b", "package": "com.khcompany.yorijorirun", "public": false, "web": "https://w/y", "icon": "https://i/y.png" },
             "nowhere": { "name": "N", "tagline": "c", "package": null, "public": false, "web": null, "icon": null },
+            "halfen": { "name": "H", "name_en": "Half English", "tagline": "h", "package": null, "public": false, "web": "https://w/h", "icon": null },
             "store": { "name": "S", "tagline": "d", "package": "com.khcompany.store", "public": true, "web": null, "icon": null },
             "x": { "name": "X", "tagline": "e", "package": "com.x", "public": true, "web": null, "icon": null }
           }
@@ -28,7 +29,7 @@ class RelatedAppsTest {
     @Test
     fun siblingsComeFromSharedGroupsWithoutSelfRepeatsOrDeadEnds() {
         val siblings = RelatedApps.siblings(RelatedApps.parse(sample), "lanedash")
-        assertEquals(listOf("yorijorirun", "store"), siblings.map { it.id })
+        assertEquals(listOf("yorijorirun", "halfen", "store"), siblings.map { it.id })
     }
 
     @Test

@@ -659,7 +659,7 @@ test('non-Korean players see English sibling text, and only apps that have it', 
     apps: {
       lanedash: { name: 'Lane Dash', public: true, package: 'com.khcompany.lanedash' },
       yorijorirun: { name: '요리조리 런', name_en: 'Yorijori Run', tagline: 'b', tagline_en: 'B', public: false, web: 'https://w/y' },
-      other: { name: '다른 앱', public: false, web: 'https://w/o' },
+      other: { name: '다른 앱', name_en: 'Half English', public: false, web: 'https://w/o' },
     },
   };
   const siblings = relatedSiblings(catalog, 'lanedash', false);

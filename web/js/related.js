@@ -21,7 +21,7 @@ function relatedSiblings(catalog, selfId = RELATED_SELF_ID, korean = true) {
   return ids
     .map((id) => catalog.apps && catalog.apps[id] && Object.assign({ id }, catalog.apps[id]))
     .filter((app) => app && relatedLink(app))
-    .map((app) => (korean ? app : app.name_en ? Object.assign({}, app, { name: app.name_en, tagline: app.tagline_en || '' }) : null))
+    .map((app) => (korean ? app : app.name_en && app.tagline_en ? Object.assign({}, app, { name: app.name_en, tagline: app.tagline_en }) : null))
     .filter(Boolean);
 }
 

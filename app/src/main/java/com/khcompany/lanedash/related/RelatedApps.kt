@@ -72,8 +72,8 @@ object RelatedApps {
 
     /**
      * Other apps from every group this app is in, in order, without repeats or apps that have nowhere to go.
-     * For non-Korean players ([korean] false) names and pitches switch to English, and apps without English
-     * text are left out.
+     * For non-Korean players ([korean] false) names and pitches switch to English, and apps without both
+     * name_en and tagline_en are left out (rules.english in the shared list).
      */
     fun siblings(catalog: RelatedCatalog, selfId: String = SELF_ID, korean: Boolean = true): List<RelatedApp> =
         catalog.groups
@@ -86,8 +86,8 @@ object RelatedApps {
             .mapNotNull { app ->
                 when {
                     korean -> app
-                    app.nameEn == null -> null
-                    else -> app.copy(name = app.nameEn, tagline = app.taglineEn ?: "")
+                    app.nameEn == null || app.taglineEn == null -> null
+                    else -> app.copy(name = app.nameEn, tagline = app.taglineEn)
                 }
             }
 
