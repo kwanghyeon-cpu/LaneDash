@@ -17,6 +17,7 @@ import com.google.android.gms.ads.interstitial.InterstitialAd
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
 import com.google.android.gms.ads.rewarded.RewardedAd
 import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback
+import com.google.android.ump.ConsentDebugSettings
 import com.google.android.ump.ConsentInformation
 import com.google.android.ump.ConsentRequestParameters
 import com.google.android.ump.UserMessagingPlatform
@@ -32,6 +33,9 @@ private const val REWARDED_UNIT_ID = "ca-app-pub-4172722948933624/3760581296"
 // never generate real impressions/clicks on the live ad units (an AdMob policy risk).
 private const val TEST_INTERSTITIAL_UNIT_ID = "ca-app-pub-3940256099942544/1033173712"
 private const val TEST_REWARDED_UNIT_ID = "ca-app-pub-3940256099942544/5224354917"
+
+// Hashed device ids (printed by UMP in logcat) allowed to fake their region in debug builds; emulators need none.
+private val UMP_TEST_DEVICE_IDS = emptyList<String>()
 
 /**
  * Thin wrapper around the Google Mobile Ads SDK: an interstitial for the occasional
@@ -61,10 +65,12 @@ class AdManager(context: Context) {
     fun init(activity: Activity) {
         consentInformation.requestConsentInfoUpdate(
             activity,
-            ConsentRequestParameters.Builder().build(),
+            consentRequestParameters(activity),
             {
+                Log.i(TAG, "consent status=${consentInformation.consentStatus} formAvailable=${consentInformation.isConsentFormAvailable}")
                 UserMessagingPlatform.loadAndShowConsentFormIfRequired(activity) { error ->
                     if (error != null) Log.w(TAG, "consent form: ${error.message}")
+                    Log.i(TAG, "consent done status=${consentInformation.consentStatus} canRequestAds=${consentInformation.canRequestAds()}")
                     updatePrivacyOptions()
                     if (consentInformation.canRequestAds()) startSdk()
                 }
@@ -74,6 +80,26 @@ class AdManager(context: Context) {
         // A choice made on an earlier launch lets ads start without waiting for the network round trip.
         if (consentInformation.canRequestAds()) startSdk()
         updatePrivacyOptions()
+    }
+
+    /**
+     * Debug builds only: `adb shell am start -n com.khcompany.lanedash/.MainActivity --es ump_geo eea` pretends the
+     * device is in the EEA (`--ez ump_reset true` also forgets an earlier choice), so the consent message can be
+     * checked from Korea. Emulators count as UMP test devices; a phone needs its hashed id from logcat in
+     * [UMP_TEST_DEVICE_IDS]. Release builds ignore all of this.
+     */
+    private fun consentRequestParameters(activity: Activity): ConsentRequestParameters {
+        val builder = ConsentRequestParameters.Builder()
+        if (!debuggable) return builder.build()
+        if (activity.intent.getBooleanExtra("ump_reset", false)) consentInformation.reset()
+        val geography = when (activity.intent.getStringExtra("ump_geo")) {
+            "eea" -> ConsentDebugSettings.DebugGeography.DEBUG_GEOGRAPHY_EEA
+            "other" -> ConsentDebugSettings.DebugGeography.DEBUG_GEOGRAPHY_NOT_EEA
+            else -> return builder.build()
+        }
+        val debug = ConsentDebugSettings.Builder(activity).setDebugGeography(geography)
+        UMP_TEST_DEVICE_IDS.forEach { debug.addTestDeviceHashedId(it) }
+        return builder.setConsentDebugSettings(debug.build()).build()
     }
 
     /** Re-opens the consent choices (pause menu → "Ad privacy settings"). */

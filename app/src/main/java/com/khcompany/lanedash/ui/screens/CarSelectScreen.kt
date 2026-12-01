@@ -122,13 +122,15 @@ private fun CarCard(car: CarOption, selected: Boolean, onClick: () -> Unit) {
                 }
             }
         }
+        val name = stringResource(car.nameRes)
         Text(
-            text = stringResource(car.nameRes),
+            text = name,
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(top = 6.dp),
         )
-        Text(
+        // Same as the city cards: the English caption only when the name above isn't already English.
+        if (!name.equals(car.englishName, ignoreCase = true)) Text(
             text = car.englishName,
             style = MaterialTheme.typography.bodyLarge.copy(fontSize = 11.sp),
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
