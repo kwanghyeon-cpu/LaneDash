@@ -651,3 +651,32 @@ test('sibling list refreshes at most once a day', () => {
   assert.equal(relatedShouldRefresh(1000, 1000 + day), true);
   assert.equal(relatedShouldRefresh(5000, 1000), true);
 });
+
+test('non-Korean players see English sibling text, and only apps that have it', () => {
+  const { relatedSiblings } = loadRelated();
+  const catalog = {
+    groups: [{ id: 'racing', apps: ['lanedash', 'yorijorirun', 'other'] }],
+    apps: {
+      lanedash: { name: 'Lane Dash', public: true, package: 'com.khcompany.lanedash' },
+      yorijorirun: { name: '요리조리 런', name_en: 'Yorijori Run', tagline: 'b', tagline_en: 'B', public: false, web: 'https://w/y' },
+      other: { name: '다른 앱', public: false, web: 'https://w/o' },
+    },
+  };
+  const siblings = relatedSiblings(catalog, 'lanedash', false);
+  assert.deepEqual([...siblings.map((a) => a.name)], ['Yorijori Run']);
+  assert.equal(siblings[0].tagline, 'B');
+});
+
+// ---------- UI text (web/js/i18n.js; the app's are checked by StringsParityTest.kt) ----------
+test('Korean and English UI text cover the same keys and placeholders', () => {
+  const src = fs.readFileSync(path.join(jsDir, 'i18n.js'), 'utf8');
+  const ctx = vm.createContext({ navigator: { language: 'en-US' }, document: {} });
+  vm.runInContext(src + '\n;globalThis.__api = { STRINGS, t, LANG };', ctx);
+  const { STRINGS, t, LANG } = ctx.__api;
+  assert.equal(LANG, 'en');
+  assert.deepEqual(Object.keys(STRINGS.ko).sort(), Object.keys(STRINGS.en).sort());
+  const holes = (s) => (s.match(/\{\d+\}/g) || []).sort().join();
+  for (const key of Object.keys(STRINGS.en)) assert.equal(holes(STRINGS.ko[key]), holes(STRINGS.en[key]), key);
+  for (const text of Object.values(STRINGS.en)) assert.doesNotMatch(text, /[가-힣]/);
+  assert.equal(t('gameover_plays_today', 3), 'Run #3 today');
+});

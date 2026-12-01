@@ -17,6 +17,9 @@ import com.google.android.gms.ads.interstitial.InterstitialAd
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
 import com.google.android.gms.ads.rewarded.RewardedAd
 import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback
+import com.google.android.ump.ConsentInformation
+import com.google.android.ump.ConsentRequestParameters
+import com.google.android.ump.UserMessagingPlatform
 
 private const val TAG = "AdManager"
 
@@ -44,7 +47,49 @@ class AdManager(context: Context) {
     private var rewardedAd: RewardedAd? = null
     private var sdkInitialized = false
 
-    fun init() {
+    private val consentInformation: ConsentInformation = UserMessagingPlatform.getConsentInformation(appContext)
+
+    /** True where the law asks for a way back into the consent choices (EEA, UK…); shows the pause-menu entry. */
+    var privacyOptionsRequired by mutableStateOf(false)
+        private set
+
+    /**
+     * Asks Google's consent service whether this player needs the GDPR message (EEA, UK, Switzerland), shows it
+     * when needed, and starts the ads SDK only once ads may be requested. Outside those regions nothing is shown
+     * and ads start right away. The message itself is set up in AdMob → Privacy & messaging.
+     */
+    fun init(activity: Activity) {
+        consentInformation.requestConsentInfoUpdate(
+            activity,
+            ConsentRequestParameters.Builder().build(),
+            {
+                UserMessagingPlatform.loadAndShowConsentFormIfRequired(activity) { error ->
+                    if (error != null) Log.w(TAG, "consent form: ${error.message}")
+                    updatePrivacyOptions()
+                    if (consentInformation.canRequestAds()) startSdk()
+                }
+            },
+            { error -> Log.w(TAG, "consent info update failed: ${error.message}") },
+        )
+        // A choice made on an earlier launch lets ads start without waiting for the network round trip.
+        if (consentInformation.canRequestAds()) startSdk()
+        updatePrivacyOptions()
+    }
+
+    /** Re-opens the consent choices (pause menu → "Ad privacy settings"). */
+    fun showPrivacyOptions(activity: Activity) {
+        UserMessagingPlatform.showPrivacyOptionsForm(activity) { error ->
+            if (error != null) Log.w(TAG, "privacy options: ${error.message}")
+            if (consentInformation.canRequestAds()) startSdk()
+        }
+    }
+
+    private fun updatePrivacyOptions() {
+        privacyOptionsRequired = consentInformation.privacyOptionsRequirementStatus ==
+            ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED
+    }
+
+    private fun startSdk() {
         if (sdkInitialized) return
         sdkInitialized = true
         MobileAds.initialize(appContext) {

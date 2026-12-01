@@ -29,6 +29,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.khcompany.lanedash.R
 import com.khcompany.lanedash.ui.components.GameIcon
 import com.khcompany.lanedash.ui.components.vector
 
@@ -36,14 +37,12 @@ private const val WEB_PLAY_URL = "https://kwanghyeon-cpu.github.io/LaneDash/web/
 private const val STORE_URL = "https://play.google.com/store/apps/details?id=com.khcompany.lanedash"
 
 internal fun shareScore(context: Context, score: Int, best: Int, cityName: String) {
-    val text = "🚗💨 Lane Dash — ${cityName}에서 ${score}점! (내 최고 ${best}점)\n" +
-        "웹에서 바로 플레이 → $WEB_PLAY_URL\n" +
-        "Google Play → $STORE_URL"
+    val text = context.getString(R.string.share_text, cityName, score, best, WEB_PLAY_URL, STORE_URL)
     val send = Intent(Intent.ACTION_SEND).apply {
         type = "text/plain"
         putExtra(Intent.EXTRA_TEXT, text)
     }
-    context.startActivity(Intent.createChooser(send, "점수 공유하기").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    context.startActivity(Intent.createChooser(send, context.getString(R.string.share_chooser)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
 }
 
 @Composable

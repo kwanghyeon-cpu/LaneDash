@@ -26,11 +26,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.sp
+import com.khcompany.lanedash.R
 import com.khcompany.lanedash.game.CarOption
 import com.khcompany.lanedash.game.GameCatalog
 import com.khcompany.lanedash.ui.components.rememberOptionalSprite
@@ -50,7 +52,7 @@ fun CarSelectScreen(
             .padding(16.dp),
     ) {
         Text(
-            text = "자동차 선택",
+            text = stringResource(R.string.car_select_title),
             style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.padding(bottom = 10.dp),
@@ -76,7 +78,7 @@ fun CarSelectScreen(
                 .padding(top = 12.dp)
                 .height(52.dp),
         ) {
-            Text(text = "게임 시작", fontWeight = FontWeight.Bold)
+            Text(text = stringResource(R.string.car_select_start), fontWeight = FontWeight.Bold)
         }
     }
 }
@@ -121,7 +123,7 @@ private fun CarCard(car: CarOption, selected: Boolean, onClick: () -> Unit) {
             }
         }
         Text(
-            text = car.displayName,
+            text = stringResource(car.nameRes),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(top = 6.dp),

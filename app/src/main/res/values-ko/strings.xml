@@ -1,0 +1,58 @@
+<resources>
+    <string name="home_tagline">도시를 달리는 레트로 차선 러너</string>
+
+    <string name="city_select_title">도시 선택</string>
+    <string name="city_select_next">다음: 자동차 선택</string>
+    <string name="city_seoul">서울</string>
+    <string name="city_tokyo">도쿄</string>
+    <string name="city_newyork">뉴욕</string>
+    <string name="city_paris">파리</string>
+
+    <string name="car_select_title">자동차 선택</string>
+    <string name="car_select_start">게임 시작</string>
+    <string name="car_suv">SUV</string>
+    <string name="car_sports">스포츠카</string>
+    <string name="car_sedan">세단</string>
+    <string name="car_van">승합차</string>
+
+    <string name="pause_title">일시정지</string>
+    <string name="pause_resume">계속하기</string>
+    <string name="pause_restart">다시 시작</string>
+    <string name="vibration_on">진동: 켜짐</string>
+    <string name="vibration_off">진동: 꺼짐</string>
+    <string name="privacy_options">광고 개인정보 설정</string>
+
+    <string name="gameover_fuel_empty">연료 소진</string>
+    <string name="gameover_crash">충돌 발생</string>
+    <string name="gameover_stats">생존 %1$d초 · 근접 회피 %2$d회 · 연료 %3$d개</string>
+    <string name="gameover_plays_today">오늘 %1$d번째 판</string>
+    <string name="gameover_continue_ad">광고 보고 계속하기</string>
+    <string name="leaderboard">순위표</string>
+    <string name="share">공유하기</string>
+
+    <string name="lane_left">왼쪽 차선</string>
+    <string name="lane_right">오른쪽 차선</string>
+    <string name="pause">일시정지</string>
+    <string name="hud_shield">방어막 %1$d초</string>
+    <string name="hud_magnet">자석 %1$d초</string>
+    <string name="hud_level_up">LEVEL UP!  더 빨라져요</string>
+    <string name="hud_hint">버튼을 눌러 한 차선씩 옮겨요</string>
+
+    <string name="rank_points_to_top10">TOP 10까지 %1$d점!</string>
+    <string name="rank_qualified">TOP 10 진입!</string>
+    <string name="rank_name_hint">이름 입력</string>
+    <string name="rank_submit">등록하기</string>
+
+    <string name="leaderboard_subtitle">전체 순위</string>
+    <string name="leaderboard_loading">불러오는 중...</string>
+    <string name="leaderboard_failed">순위표를 불러오지 못했어요.\n네트워크 연결을 확인해주세요.</string>
+    <string name="leaderboard_empty">아직 기록이 없어요.\n첫 번째 기록을 남겨보세요!</string>
+    <string name="leaderboard_home">홈으로</string>
+
+    <string name="related_title">함께 즐기면 좋은 게임</string>
+    <string name="related_open">열기</string>
+    <string name="related_try">%1$s도 달려 보기</string>
+
+    <string name="share_text">🚗💨 Lane Dash — %1$s에서 %2$d점! (내 최고 %3$d점)\n웹에서 바로 플레이 → %4$s\nGoogle Play → %5$s</string>
+    <string name="share_chooser">점수 공유하기</string>
+</resources>

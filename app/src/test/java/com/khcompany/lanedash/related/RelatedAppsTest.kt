@@ -17,7 +17,7 @@ class RelatedAppsTest {
           ],
           "apps": {
             "lanedash": { "name": "Lane Dash", "tagline": "a", "package": "com.khcompany.lanedash", "public": true, "web": "https://w/l", "icon": null },
-            "yorijorirun": { "name": "요리조리 런", "tagline": "b", "package": "com.khcompany.yorijorirun", "public": false, "web": "https://w/y", "icon": "https://i/y.png" },
+            "yorijorirun": { "name": "요리조리 런", "name_en": "Yorijori Run", "tagline_en": "B", "tagline": "b", "package": "com.khcompany.yorijorirun", "public": false, "web": "https://w/y", "icon": "https://i/y.png" },
             "nowhere": { "name": "N", "tagline": "c", "package": null, "public": false, "web": null, "icon": null },
             "store": { "name": "S", "tagline": "d", "package": "com.khcompany.store", "public": true, "web": null, "icon": null },
             "x": { "name": "X", "tagline": "e", "package": "com.x", "public": true, "web": null, "icon": null }
@@ -29,6 +29,13 @@ class RelatedAppsTest {
     fun siblingsComeFromSharedGroupsWithoutSelfRepeatsOrDeadEnds() {
         val siblings = RelatedApps.siblings(RelatedApps.parse(sample), "lanedash")
         assertEquals(listOf("yorijorirun", "store"), siblings.map { it.id })
+    }
+
+    @Test
+    fun nonKoreanPlayersSeeEnglishTextAndOnlyAppsThatHaveIt() {
+        val siblings = RelatedApps.siblings(RelatedApps.parse(sample), "lanedash", korean = false)
+        assertEquals(listOf("Yorijori Run"), siblings.map { it.name })
+        assertEquals("B", siblings.single().tagline)
     }
 
     @Test

@@ -30,14 +30,16 @@ private const val TIMEOUT_MS = 5000
  */
 object RelatedAppsRepository {
     private val lock = Mutex()
-    private var cached: List<RelatedApp>? = null
+    private var cached: Pair<Boolean, List<RelatedApp>>? = null
     private val icons = HashMap<String, ImageBitmap?>()
 
     suspend fun siblings(context: Context): List<RelatedApp> = lock.withLock {
-        cached ?: withContext(Dispatchers.IO) { load(context.applicationContext) }.also { cached = it }
+        val korean = context.resources.configuration.locales[0].language == "ko"
+        cached?.takeIf { it.first == korean }?.second
+            ?: withContext(Dispatchers.IO) { load(context.applicationContext, korean) }.also { cached = korean to it }
     }
 
-    private fun load(context: Context): List<RelatedApp> {
+    private fun load(context: Context, korean: Boolean): List<RelatedApp> {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         var json = prefs.getString(KEY_JSON, null)
         if (RelatedApps.shouldRefresh(prefs.getLong(KEY_FETCHED_AT, 0L), System.currentTimeMillis())) {
@@ -53,7 +55,7 @@ object RelatedAppsRepository {
         val catalog = json?.let { runCatching { RelatedApps.parse(it) }.getOrNull() }
             ?: runCatching { RelatedApps.parse(context.assets.open(ASSET).use { it.readBytes().decodeToString() }) }.getOrNull()
             ?: return emptyList()
-        return RelatedApps.siblings(catalog)
+        return RelatedApps.siblings(catalog, korean = korean)
     }
 
     /** The sibling's icon, kept in the cache folder after the first download; null → caller draws a glyph. */

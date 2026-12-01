@@ -26,10 +26,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.khcompany.lanedash.R
 import com.khcompany.lanedash.related.RelatedApp
 import com.khcompany.lanedash.related.RelatedAppsRepository
 
@@ -57,7 +59,7 @@ fun RelatedAppsCard(apps: List<RelatedApp>, modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(
-            text = "함께 즐기면 좋은 게임",
+            text = stringResource(R.string.related_title),
             style = MaterialTheme.typography.bodyLarge.copy(fontSize = 13.sp),
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
         )
@@ -88,7 +90,7 @@ fun RelatedAppsCard(apps: List<RelatedApp>, modifier: Modifier = Modifier) {
                 }
                 Icon(
                     imageVector = GameIcon.OPEN_EXTERNAL.vector,
-                    contentDescription = "열기",
+                    contentDescription = stringResource(R.string.related_open),
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(18.dp),
                 )
@@ -116,7 +118,7 @@ fun RelatedAppLine(app: RelatedApp, modifier: Modifier = Modifier) {
             modifier = Modifier.size(16.dp),
         )
         Text(
-            text = "${app.name}도 달려 보기",
+            text = stringResource(R.string.related_try, app.name),
             style = MaterialTheme.typography.bodyLarge.copy(fontSize = 13.sp),
             color = MaterialTheme.colorScheme.primary,
         )

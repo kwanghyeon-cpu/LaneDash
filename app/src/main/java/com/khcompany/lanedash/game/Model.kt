@@ -1,6 +1,8 @@
 package com.khcompany.lanedash.game
 
+import androidx.annotation.StringRes
 import androidx.compose.ui.graphics.Color
+import com.khcompany.lanedash.R
 
 enum class GameStatus { READY, RUNNING, GAME_OVER }
 
@@ -14,7 +16,8 @@ enum class ItemType { FUEL, SHIELD, MAGNET }
 
 data class CityTheme(
     val id: String,
-    val displayName: String,
+    /** Localized name (values/strings.xml, values-ko). */
+    @StringRes val nameRes: Int,
     val englishName: String,
     val skyTop: Color,
     val skyBottom: Color,
@@ -31,7 +34,7 @@ data class CityTheme(
 
 data class CarOption(
     val id: String,
-    val displayName: String,
+    @StringRes val nameRes: Int,
     val englishName: String,
     val bodyColor: Color,
     val roofColor: Color,
@@ -44,7 +47,7 @@ object GameCatalog {
     val cities = listOf(
         CityTheme(
             id = "seoul",
-            displayName = "서울",
+            nameRes = R.string.city_seoul,
             englishName = "SEOUL",
             skyTop = Color(0xFF2E1A47),
             skyBottom = Color(0xFFFF8C69),
@@ -55,7 +58,7 @@ object GameCatalog {
         ),
         CityTheme(
             id = "tokyo",
-            displayName = "도쿄",
+            nameRes = R.string.city_tokyo,
             englishName = "TOKYO",
             skyTop = Color(0xFF05021A),
             skyBottom = Color(0xFF1B0F3D),
@@ -66,7 +69,7 @@ object GameCatalog {
         ),
         CityTheme(
             id = "newyork",
-            displayName = "뉴욕",
+            nameRes = R.string.city_newyork,
             englishName = "NEW YORK",
             skyTop = Color(0xFFFF9A56),
             skyBottom = Color(0xFFFFD56B),
@@ -77,7 +80,7 @@ object GameCatalog {
         ),
         CityTheme(
             id = "paris",
-            displayName = "파리",
+            nameRes = R.string.city_paris,
             englishName = "PARIS",
             skyTop = Color(0xFFBFE3FF),
             skyBottom = Color(0xFFF6E7D8),
@@ -91,7 +94,7 @@ object GameCatalog {
     val cars = listOf(
         CarOption(
             id = "suv",
-            displayName = "SUV",
+            nameRes = R.string.car_suv,
             englishName = "SUV",
             bodyColor = Color(0xFFE63946),
             roofColor = Color(0xFF1D1D2C),
@@ -99,7 +102,7 @@ object GameCatalog {
         ),
         CarOption(
             id = "sports_car",
-            displayName = "스포츠카",
+            nameRes = R.string.car_sports,
             englishName = "SPORTS CAR",
             bodyColor = Color(0xFFFFA23C),
             roofColor = Color(0xFF2B2B2B),
@@ -107,7 +110,7 @@ object GameCatalog {
         ),
         CarOption(
             id = "sedan",
-            displayName = "세단",
+            nameRes = R.string.car_sedan,
             englishName = "SEDAN",
             bodyColor = Color(0xFF3D8BFF),
             roofColor = Color(0xFF1A2340),
@@ -115,7 +118,7 @@ object GameCatalog {
         ),
         CarOption(
             id = "van",
-            displayName = "승합차",
+            nameRes = R.string.car_van,
             englishName = "VAN",
             bodyColor = Color(0xFF4CAF50),
             roofColor = Color(0xFF22331F),

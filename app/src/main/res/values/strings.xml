@@ -1,3 +1,61 @@
 <resources>
     <string name="app_name">Lane Dash</string>
+
+    <!-- English is the default; Korean lives in values-ko. Keep both files in step (and web/js/i18n.js). -->
+    <string name="home_tagline">A retro lane runner through the city</string>
+
+    <string name="city_select_title">Choose a city</string>
+    <string name="city_select_next">Next: choose a car</string>
+    <string name="city_seoul">Seoul</string>
+    <string name="city_tokyo">Tokyo</string>
+    <string name="city_newyork">New York</string>
+    <string name="city_paris">Paris</string>
+
+    <string name="car_select_title">Choose a car</string>
+    <string name="car_select_start">Start game</string>
+    <string name="car_suv">SUV</string>
+    <string name="car_sports">Sports car</string>
+    <string name="car_sedan">Sedan</string>
+    <string name="car_van">Van</string>
+
+    <string name="pause_title">Paused</string>
+    <string name="pause_resume">Resume</string>
+    <string name="pause_restart">Restart</string>
+    <string name="vibration_on">Vibration: on</string>
+    <string name="vibration_off">Vibration: off</string>
+    <string name="privacy_options">Ad privacy settings</string>
+
+    <string name="gameover_fuel_empty">Out of fuel</string>
+    <string name="gameover_crash">Crashed</string>
+    <string name="gameover_stats">Survived %1$ds · Near misses %2$d · Fuel %3$d</string>
+    <string name="gameover_plays_today">Run #%1$d today</string>
+    <string name="gameover_continue_ad">Watch an ad to continue</string>
+    <string name="leaderboard">Leaderboard</string>
+    <string name="share">Share</string>
+
+    <string name="lane_left">Left lane</string>
+    <string name="lane_right">Right lane</string>
+    <string name="pause">Pause</string>
+    <string name="hud_shield">Shield %1$ds</string>
+    <string name="hud_magnet">Magnet %1$ds</string>
+    <string name="hud_level_up">LEVEL UP!  Faster now</string>
+    <string name="hud_hint">Tap the buttons to move one lane</string>
+
+    <string name="rank_points_to_top10">%1$d more points to the TOP 10!</string>
+    <string name="rank_qualified">You made the TOP 10!</string>
+    <string name="rank_name_hint">Your name</string>
+    <string name="rank_submit">Submit</string>
+
+    <string name="leaderboard_subtitle">Worldwide ranking</string>
+    <string name="leaderboard_loading">Loading…</string>
+    <string name="leaderboard_failed">Couldn\'t load the leaderboard.\nPlease check your connection.</string>
+    <string name="leaderboard_empty">No scores yet.\nBe the first on the board!</string>
+    <string name="leaderboard_home">Home</string>
+
+    <string name="related_title">More games to try</string>
+    <string name="related_open">Open</string>
+    <string name="related_try">Try %1$s too</string>
+
+    <string name="share_text">🚗💨 Lane Dash — %2$d points in %1$s! (My best: %3$d)\nPlay in your browser → %4$s\nGoogle Play → %5$s</string>
+    <string name="share_chooser">Share your score</string>
 </resources>

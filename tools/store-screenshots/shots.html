@@ -4,8 +4,10 @@
 <style>body{margin:0;background:#222;color:#ddd;font:14px sans-serif}canvas{display:block;margin:8px;width:300px;height:auto}</style>
 </head><body>
 <!-- Renders the Play Store screenshots (1080x1920) from the real web game engine and renderer.
-     Run: node tools/store-screenshots/serve.mjs, open http://127.0.0.1:8145/shots.html?save=1 -->
+     Run: node tools/store-screenshots/serve.mjs, open http://127.0.0.1:8145/shots.html?save=1
+     English set: node tools/store-screenshots/serve.mjs <folder>-en, open .../shots.html?save=1&lang=en -->
 <div id="log"></div>
+<script src="/web/js/i18n.js"></script>
 <script src="/web/js/catalog.js"></script>
 <script src="/web/js/icons.js"></script>
 <script src="/web/js/art.js"></script>
@@ -115,7 +117,10 @@ function band(ctx, title, sub, { pill } = {}) {
   ctx.fillStyle = '#1D1233'; ctx.fillRect(0, 0, W, BAND);
   ctx.fillStyle = '#FFC93C'; ctx.fillRect(0, BAND - 4, W, 4);
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#FFC93C'; ctx.font = '800 74px Pretendard'; ctx.fillText(title, W / 2, 122);
+  // Shrinks to fit: English titles run longer than the Korean ones.
+  let size = 74;
+  do { ctx.font = `800 ${size}px Pretendard`; } while (ctx.measureText(title).width > W - 80 && --size > 40);
+  ctx.fillStyle = '#FFC93C'; ctx.fillText(title, W / 2, 122);
   ctx.fillStyle = '#F4EFFF'; ctx.font = '500 38px Pretendard'; ctx.fillText(sub, W / 2, 182);
   if (pill) {
     ctx.font = '800 28px Pretendard';
@@ -125,6 +130,29 @@ function band(ctx, title, sub, { pill } = {}) {
   }
   ctx.textAlign = 'left';
 }
+
+// Caption bands (title, subtitle) per language; in-game text comes from web/js/i18n.js.
+const CAPTIONS = {
+  ko: {
+    gameplay: ['차 뒤에서 달리는 아웃런 레이싱', '세로 화면으로 즐기는 하이웨이 레이싱'],
+    nearmiss: ['아슬아슬하게 피하면 보너스!', 'NEAR MISS로 높은 점수에 도전하세요'],
+    items: ['연료·방어막·자석을 모아요', '연료가 줄어들기 전에 연료통을 챙기세요'],
+    speed: ['달릴수록 빨라지는 5차선 도로', '처음부터 빠르고, 갈수록 더 빨라져요'],
+    gate: ['오래 달릴수록 더 어려워져요', '장애물 줄에서 열린 한 레인을 찾아 달려요'],
+    cities: ['4개 도시, 4종의 차량', '취향대로 골라 도시를 질주하세요'],
+    gameover: ['전 세계 TOP 10에 도전!', '순위권에 들면 이름을 남길 수 있어요'],
+  },
+  en: {
+    gameplay: ['Behind-the-car arcade racing', 'A vertical highway racer for one hand'],
+    nearmiss: ['Near misses pay off!', 'Squeeze past traffic for bonus points'],
+    items: ['Grab fuel, shields and magnets', 'Keep your tank topped up to keep going'],
+    speed: ['A five-lane road that keeps speeding up', 'Fast from the start, faster as you go'],
+    gate: ['The longer you last, the harder it gets', 'Find the one open lane in the wall'],
+    cities: ['4 cities, 4 cars', 'Pick your ride and race the skyline'],
+    gameover: ['Take on the worldwide TOP 10!', 'Make the board and leave your name'],
+  },
+};
+const cap = (key) => CAPTIONS[LANG][key];
 
 function shotCanvas() { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; }
 const FH = H - BAND;
@@ -138,36 +166,36 @@ const shots = {
     const c = shotCanvas(), ctx = c.getContext('2d');
     const e = run({ seed: 3, seconds: 26, lane: 3, cars: [[1.8, -1, 'SUV'], [4.4, -3, 'SEDAN'], [8, -2, 'TRUCK']] });
     play(ctx, e, 'seoul', 'suv');
-    band(ctx, '차 뒤에서 달리는 아웃런 레이싱', '세로 화면으로 즐기는 하이웨이 레이싱', { pill: 'NEW 3.0' });
+    band(ctx, ...cap('gameplay'), { pill: LANG === 'ko' ? 'NEW 3.0' : null });
     return c;
   },
   '02_nearmiss'() {
     const c = shotCanvas(), ctx = c.getContext('2d');
     const e = run({ seed: 7, seconds: 33, cars: [[0.15, 1, 'SEDAN'], [4, -1, 'SUV'], [7.5, 2, 'SEDAN']] });
     play(ctx, e, 'tokyo', 'sports_car', { toast: { text: `NEAR MISS!  +${HW.NEAR_MISS_SCORE}` } });
-    band(ctx, '아슬아슬하게 피하면 보너스!', 'NEAR MISS로 높은 점수에 도전하세요');
+    band(ctx, ...cap('nearmiss'));
     return c;
   },
   '03_items'() {
     const c = shotCanvas(), ctx = c.getContext('2d');
     const e = run({ seed: 5, seconds: 17, lane: 1, cars: [[4.5, 3, 'SEDAN']], items: [[1.8, 1, 'SHIELD'], [3.4, 2, 'MAGNET'], [5.2, 0, 'FUEL'], [6.8, 1, 'FUEL']], shield: 4.3, magnet: 6.1, fuel: 58 });
-    play(ctx, e, 'paris', 'sedan', { chips: [['shield', '#4DA3FF', '방어막 5초'], ['magnet', '#E63946', '자석 7초']] });
-    band(ctx, '연료·방어막·자석을 모아요', '연료가 줄어들기 전에 연료통을 챙기세요');
+    play(ctx, e, 'paris', 'sedan', { chips: [['shield', '#4DA3FF', t('hud_shield', 5)], ['magnet', '#E63946', t('hud_magnet', 7)]] });
+    band(ctx, ...cap('items'));
     return c;
   },
   '04_speed'() {
     const c = shotCanvas(), ctx = c.getContext('2d');
     const e = run({ seed: 21, seconds: 46, lane: 2, cars: [[1.5, -1, 'SUV'], [3.8, 1, 'TRUCK'], [7, -2, 'SEDAN']] });
     play(ctx, e, 'newyork', 'van');
-    band(ctx, '달릴수록 빨라지는 5차선 도로', '처음부터 빠르고, 갈수록 더 빨라져요');
+    band(ctx, ...cap('speed'));
     return c;
   },
   '05_gate'() {
     const c = shotCanvas(), ctx = c.getContext('2d');
     const e = run({ seed: 9, seconds: 20, lane: 2, gate: [4.2, 1], fuel: 66 });
     e.elapsedSeconds = 150; e.speed = 40; // late game: fast, with a wall of obstacles and one open lane
-    play(ctx, e, 'seoul', 'sports_car', { toast: { text: 'LEVEL UP!  더 빨라져요', color: '#FFC93C' } });
-    band(ctx, '오래 달릴수록 더 어려워져요', '장애물 줄에서 열린 한 레인을 찾아 달려요');
+    play(ctx, e, 'seoul', 'sports_car', { toast: { text: t('hud_level_up'), color: '#FFC93C' } });
+    band(ctx, ...cap('gate'));
     return c;
   },
   '06_cities'() {
@@ -184,7 +212,7 @@ const shots = {
       ctx.fillStyle = 'rgba(29,18,51,0.82)'; rr(ctx, x + 20, y + 20, 170, 56, 28); ctx.fill();
       ctx.fillStyle = '#FFC93C'; ctx.font = '800 30px Pretendard'; ctx.textAlign = 'center'; ctx.fillText(cityById(city).nameEn, x + 105, y + 58); ctx.textAlign = 'left';
     });
-    band(ctx, '4개 도시, 4종의 차량', '취향대로 골라 도시를 질주하세요');
+    band(ctx, ...cap('cities'));
     return c;
   },
   '07_gameover'() {
@@ -196,14 +224,16 @@ const shots = {
     rr(ctx, cx, cy, cw, 1000, 48); ctx.fillStyle = '#2A1A4A'; ctx.fill();
     ctx.textAlign = 'center';
     ctx.fillStyle = '#FF3D8B'; ctx.font = '800 64px Pretendard'; ctx.fillText('GAME OVER', W / 2, cy + 110);
-    ctx.fillStyle = '#CDBBFF'; ctx.font = '500 36px Pretendard'; ctx.fillText('연료 소진', W / 2, cy + 168);
+    ctx.fillStyle = '#CDBBFF'; ctx.font = '500 36px Pretendard'; ctx.fillText(t('gameover_fuel_empty'), W / 2, cy + 168);
     ctx.fillStyle = '#F4EFFF'; ctx.font = '700 56px Pretendard'; ctx.fillText(`SCORE ${e.score}`, W / 2, cy + 260);
     ctx.fillStyle = '#FFC93C'; ctx.font = '700 36px Pretendard'; ctx.fillText('NEW BEST!', W / 2, cy + 318);
-    ctx.fillStyle = '#CDBBFF'; ctx.font = '500 30px Pretendard'; ctx.fillText(`생존 ${Math.floor(e.elapsedSeconds)}초 · 근접 회피 ${e.nearMissCount}회 · 연료 ${e.fuelCollected}개`, W / 2, cy + 376);
-    drawIconGlyph(ctx, 'trophy', W / 2 - 150, cy + 442, 44, '#FFC93C');
-    ctx.fillStyle = '#FFC93C'; ctx.font = '700 40px Pretendard'; ctx.fillText('TOP 10 진입!', W / 2 + 20, cy + 456);
+    ctx.fillStyle = '#CDBBFF'; ctx.font = '500 30px Pretendard'; ctx.fillText(t('gameover_stats', Math.floor(e.elapsedSeconds), e.nearMissCount, e.fuelCollected), W / 2, cy + 376);
+    ctx.font = '700 40px Pretendard';
+    const qualified = t('rank_qualified'), qw = ctx.measureText(qualified).width;
+    drawIconGlyph(ctx, 'trophy', W / 2 - qw / 2 - 10, cy + 442, 44, '#FFC93C');
+    ctx.fillStyle = '#FFC93C'; ctx.fillText(qualified, W / 2 + 20, cy + 456);
     rr(ctx, cx + 50, cy + 490, cw - 100, 90, 20); ctx.strokeStyle = 'rgba(244,239,255,0.35)'; ctx.lineWidth = 3; ctx.stroke();
-    ctx.fillStyle = 'rgba(244,239,255,0.5)'; ctx.font = '500 34px Pretendard'; ctx.textAlign = 'left'; ctx.fillText('이름 입력', cx + 80, cy + 548);
+    ctx.fillStyle = 'rgba(244,239,255,0.5)'; ctx.font = '500 34px Pretendard'; ctx.textAlign = 'left'; ctx.fillText(t('rank_name_hint'), cx + 80, cy + 548);
     ctx.textAlign = 'center';
     const btn = (x, y, w, h, label, glyph, fill, color) => {
       rr(ctx, x, y, w, h, h / 2); ctx.fillStyle = fill; ctx.fill();
@@ -212,13 +242,13 @@ const shots = {
       if (glyph) drawIconGlyph(ctx, glyph, x + w / 2 - tw / 2 - 18, y + h / 2, 38, color);
       ctx.fillText(label, x + w / 2 + (glyph ? 22 : 0), y + h / 2 + 13);
     };
-    btn(cx + 50, cy + 610, cw - 100, 96, '등록하기', null, '#FFC93C', '#1D1233');
-    btn(cx + 50, cy + 730, (cw - 120) / 2, 90, '순위표', 'ranking', '#1D1233', '#F4EFFF');
-    btn(cx + 70 + (cw - 120) / 2, cy + 730, (cw - 120) / 2, 90, '공유하기', 'share', '#1D1233', '#F4EFFF');
+    btn(cx + 50, cy + 610, cw - 100, 96, t('rank_submit'), null, '#FFC93C', '#1D1233');
+    btn(cx + 50, cy + 730, (cw - 120) / 2, 90, t('leaderboard'), 'ranking', '#1D1233', '#F4EFFF');
+    btn(cx + 70 + (cw - 120) / 2, cy + 730, (cw - 120) / 2, 90, t('share'), 'share', '#1D1233', '#F4EFFF');
     btn(cx + 50, cy + 844, (cw - 120) / 2, 96, 'RETRY', 'retry', '#FFC93C', '#1D1233');
     btn(cx + 70 + (cw - 120) / 2, cy + 844, (cw - 120) / 2, 96, 'HOME', 'home', '#1D1233', '#F4EFFF');
     ctx.textAlign = 'left';
-    band(ctx, '전 세계 TOP 10에 도전!', '순위권에 들면 이름을 남길 수 있어요');
+    band(ctx, ...cap('gameover'));
     return c;
   },
 };

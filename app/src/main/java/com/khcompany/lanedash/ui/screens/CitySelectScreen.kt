@@ -26,9 +26,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.khcompany.lanedash.R
 import com.khcompany.lanedash.game.CityTheme
 import com.khcompany.lanedash.game.GameCatalog
 import com.khcompany.lanedash.ui.components.drawCitySkylineSprite
@@ -49,7 +51,7 @@ fun CitySelectScreen(
             .padding(16.dp),
     ) {
         Text(
-            text = "도시 선택",
+            text = stringResource(R.string.city_select_title),
             style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.padding(bottom = 10.dp),
@@ -75,7 +77,7 @@ fun CitySelectScreen(
                 .padding(top = 12.dp)
                 .height(52.dp),
         ) {
-            Text(text = "다음: 자동차 선택", fontWeight = FontWeight.Bold)
+            Text(text = stringResource(R.string.city_select_next), fontWeight = FontWeight.Bold)
         }
     }
 }
@@ -116,13 +118,15 @@ private fun CityCard(city: CityTheme, selected: Boolean, onClick: () -> Unit) {
                 drawRect(color = city.roadColor, topLeft = Offset(0f, horizonY), size = androidx.compose.ui.geometry.Size(size.width, size.height * 0.18f))
             }
         }
+        val name = stringResource(city.nameRes)
         Text(
-            text = city.displayName,
+            text = name,
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(top = 6.dp),
         )
-        Text(
+        // The small English caption only adds something when the name above isn't already English.
+        if (!name.equals(city.englishName, ignoreCase = true)) Text(
             text = city.englishName,
             style = MaterialTheme.typography.bodyLarge.copy(fontSize = 11.sp),
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),

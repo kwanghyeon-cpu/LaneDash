@@ -3,7 +3,7 @@
 세로 화면 아웃런 스타일 레이싱 게임. 차 뒤에서 바라보는 5차선 도로를 좌우 버튼으로 한 차선씩 옮겨 가며 차량·장애물을 피한다.
 Android 앱(Kotlin, Jetpack Compose)과 웹 버전(HTML5/JS)이 같은 엔진 값을 쓴다.
 
-- 패키지 `com.khcompany.lanedash`, Google Play 출시 중. 버전은 `app/build.gradle.kts`(현재 3.0.9, versionCode 25)
+- 패키지 `com.khcompany.lanedash`, Google Play 출시 중. 버전은 `app/build.gradle.kts`(현재 3.1.0, versionCode 26)
 - GitHub 공개 저장소 `kwanghyeon-cpu/LaneDash`, 웹은 master의 `web/`가 GitHub Pages로 자동 배포된다:
   https://kwanghyeon-cpu.github.io/LaneDash/web/
 - 3.0부터 클래식(가로) 모드는 없앴다. 하이웨이 한 가지 모드뿐이다.
@@ -20,6 +20,10 @@ Android 앱(Kotlin, Jetpack Compose)과 웹 버전(HTML5/JS)이 같은 엔진 �
 - 난이도: 초반 램프(`RAMP_SECONDS`, `DENSITY_RAMP_SECONDS`) + 후반 `late`(`LATE_START_SECONDS`부터 속도·밀도·정지 장애물·게이트·연료 소모 증가).
   장애물은 공정성 규칙(`requiredGapSeconds`)과 레인 분산(`obstacleLaneOrder`, 같은 레인 추가 간격)을 지켜 생성된다.
 - 아이템: 연료통, 방어막(6초), 자석(8초). 근접 회피 보너스. 게임오버 전면광고(10판마다), 보상형 "광고 보고 계속하기"(판당 1회).
+- 언어: 휴대폰·브라우저 언어가 한국어면 한국어, 그 외는 영어(3.1.0부터). 앱은 `res/values/strings.xml`(영어 기본)·`values-ko`, 웹은 `web/js/i18n.js`(`?lang=en|ko`로 강제).
+  화면 문구를 코드에 직접 쓰지 않는다. 문구를 바꾸면 영어·한국어와 앱·웹을 같이 고친다(`StringsParityTest`, 웹 테스트가 키를 맞춰 본다).
+  형제 앱은 `name_en`이 있는 앱만 영어 화면에 나온다.
+- 광고 동의(GDPR): `ads/AdManager.kt`가 시작할 때 Google UMP로 동의를 받고, 받을 수 있을 때만 광고 SDK를 켠다. 문구는 AdMob 콘솔 → 개인정보 보호 및 메시지에서 관리. EEA·영국 등에서는 일시정지 화면에 "광고 개인정보 설정" 버튼이 나온다.
 - 형제 앱 홍보("함께 즐기면 좋은 게임"): 공용 목록 https://kwanghyeon-cpu.github.io/related-apps.json(관리는 포트폴리오 저장소)을 하루 한 번 받고, 실패하면 기본 사본(`app/src/main/assets/related-apps.json` = `web/related-apps.json`, 두 사본은 같아야 함)을 쓴다.
   `related/RelatedApps*.kt` ↔ `web/js/related.js`. 순위표 화면 카드, 게임오버 한 줄, 웹 타이틀 아래 링크. 형제 앱 package는 `AndroidManifest.xml`의 `<queries>`에도 넣는다.
 
@@ -48,7 +52,7 @@ Android 앱(Kotlin, Jetpack Compose)과 웹 버전(HTML5/JS)이 같은 엔진 �
 
 ## 도구와 자산
 
-- 스토어 스크린샷(1080×1920): `node tools/store-screenshots/serve.mjs screenshots-3.1` 후 `http://127.0.0.1:8145/shots.html?save=1`
+- 스토어 스크린샷(1080×1920): `node tools/store-screenshots/serve.mjs screenshots-3.1` 후 `http://127.0.0.1:8145/shots.html?save=1` (영어판은 폴더 이름 끝에 `-en`, 주소에 `&lang=en`)
 - 도시 배경 가공: `node design/city-backdrops/make-backdrops.cjs` (제미나이 원본 → 지면 띠 정리·좌우 이음·용량 축소), 프롬프트 `design/city-backdrops/gemini-prompts.md`
 - 아이콘: Phosphor 글리프를 `tools/gen-icons.mjs`로 앱·웹에 생성. 새 아이콘은 Iconify에서 가져오고 라이선스를 확인해 `NOTICE.md`에 적는다.
 - 블로그 개발기(`blog/`)와 카드뉴스(`store-assets/instagram*`)는 로컬에만 두고 커밋하지 않는다.

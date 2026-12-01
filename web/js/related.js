@@ -7,8 +7,12 @@ const RELATED_BUNDLED_URL = 'related-apps.json';
 const RELATED_CACHE_KEY = 'lane_dash_related_apps';
 const RELATED_REFRESH_MS = 24 * 60 * 60 * 1000;
 
-/** Other apps from every group this app is in, in order, without repeats or apps that have nowhere to go. */
-function relatedSiblings(catalog, selfId = RELATED_SELF_ID) {
+/**
+ * Other apps from every group this app is in, in order, without repeats or apps that have nowhere to go.
+ * For non-Korean players (`korean` false) names and pitches switch to name_en / tagline_en, and apps
+ * without English text are left out. Same rule as RelatedApps.siblings in the app.
+ */
+function relatedSiblings(catalog, selfId = RELATED_SELF_ID, korean = true) {
   const ids = [];
   for (const g of catalog.groups || []) {
     if (!(g.apps || []).includes(selfId)) continue;
@@ -16,7 +20,9 @@ function relatedSiblings(catalog, selfId = RELATED_SELF_ID) {
   }
   return ids
     .map((id) => catalog.apps && catalog.apps[id] && Object.assign({ id }, catalog.apps[id]))
-    .filter((app) => app && relatedLink(app));
+    .filter((app) => app && relatedLink(app))
+    .map((app) => (korean ? app : app.name_en ? Object.assign({}, app, { name: app.name_en, tagline: app.tagline_en || '' }) : null))
+    .filter(Boolean);
 }
 
 /** Public apps go to the Play Store page; unreleased ones to their web build; neither → not shown. */
@@ -55,7 +61,7 @@ function loadRelatedApps() {
         if (!catalog) catalog = await fetchCatalog(RELATED_BUNDLED_URL).catch(() => null);
       }
     }
-    return catalog ? relatedSiblings(catalog) : [];
+    return catalog ? relatedSiblings(catalog, RELATED_SELF_ID, typeof LANG === 'undefined' || LANG === 'ko') : [];
   })();
   return relatedAppsPromise;
 }
@@ -76,7 +82,7 @@ function renderRelatedCard(container, apps) {
   if (!apps.length) return;
   const title = document.createElement('p');
   title.className = 'related-title';
-  title.textContent = '함께 즐기면 좋은 게임';
+  title.textContent = t('related_title');
   container.appendChild(title);
   for (const app of apps) {
     const row = relatedAnchor(app, 'related-row');
@@ -113,6 +119,6 @@ function renderRelatedLine(container, apps) {
   if (!apps.length) return;
   const a = relatedAnchor(apps[0], 'related-line');
   a.innerHTML = iconSvg('sneaker');
-  a.appendChild(document.createTextNode(`${apps[0].name}도 달려 보기`));
+  a.appendChild(document.createTextNode(t('related_try', apps[0].name)));
   container.appendChild(a);
 }

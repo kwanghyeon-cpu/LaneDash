@@ -1,6 +1,8 @@
 # Lane Dash 개인정보처리방침
 
-**시행일자: 2026-11-27** (최초 시행 2026-09-29, "함께 즐기면 좋은 게임" 목록 안내를 추가했습니다)
+[English version below](#lane-dash-privacy-policy-english)
+
+**시행일자: 2026-12-01** (최초 시행 2026-09-29, 영문 방침을 함께 실었습니다)
 
 Lane Dash("본 앱")는 이용자의 개인정보를 소중히 여기며, 아래와 같이 최소한의 정보만 수집·이용합니다.
 
@@ -20,7 +22,10 @@ Lane Dash("본 앱")는 이용자의 개인정보를 소중히 여기며, 아래
 - 진단 정보(앱 및 광고 SDK의 실행 속도, 응답 없음 비율, 전력 사용량 등 성능 정보)
 - 기기 정보(기기 모델, OS 버전 등)
 
-이 정보는 Google의 광고 게재, 성과 측정, 부정 사용 방지 목적으로 수집되어 Google AdMob과 공유되며, Google의 개인정보처리방침에 따라 처리됩니다. 광고 식별자는 기기의 설정(설정 > 개인정보 보호 > 광고)에서 초기화하거나 맞춤 광고를 해제할 수 있습니다.
+이 정보는 Google의 광고 게재, 성과 측정, 부정 사용 방지 목적으로 수집되어 Google AdMob과 공유되며, Google의 개인정보처리방침에 따라 처리됩니다.
+
+유럽경제지역(EEA)·영국·스위스의 이용자에게는 Google의 동의 화면(User Messaging Platform)으로 광고용 정보 처리에 대한 동의를 먼저 받고, 선택에 따라 맞춤 광고 또는 비맞춤 광고를 보여 줍니다. 선택은 게임 중 일시정지 화면의 "광고 개인정보 설정"에서 언제든 바꿀 수 있습니다.
+ 광고 식별자는 기기의 설정(설정 > 개인정보 보호 > 광고)에서 초기화하거나 맞춤 광고를 해제할 수 있습니다.
 → [Google 개인정보처리방침](https://policies.google.com/privacy)
 → [Google 광고 정책](https://policies.google.com/technologies/ads)
 
@@ -48,3 +53,58 @@ Lane Dash("본 앱")는 이용자의 개인정보를 소중히 여기며, 아래
 
 ## 7. 개정
 본 방침은 법령 또는 서비스 변경에 따라 수정될 수 있으며, 변경 시 본 페이지를 통해 고지합니다.
+
+---
+
+# Lane Dash Privacy Policy (English)
+
+**Effective date: 2026-12-01** (first effective 2026-09-29; English version added)
+
+Lane Dash ("the app") collects only the minimum information described below. If this English version and the Korean version above differ, the Korean version prevails.
+
+## 1. Information we collect
+
+### 1-1. Leaderboard
+- The **nickname** you type in (up to 12 characters)
+- Your game **score**
+
+The app has no sign-up or login and does not collect your real name, email address or phone number. Nicknames and scores you submit are shown on a leaderboard visible to players worldwide.
+
+### 1-2. Advertising
+The app shows ads through **Google AdMob** (Google Mobile Ads SDK), which may collect:
+- Device identifiers such as the advertising ID and app set ID
+- IP address (and an approximate location derived from it)
+- App usage (app launches, taps, interactions with ads such as watching a video ad)
+- Diagnostics (performance of the app and the ads SDK, such as launch time, hang rate and power use)
+- Device information (model, OS version, etc.)
+
+This information is collected and shared with Google AdMob to serve ads, measure their performance and prevent fraud, and is handled under Google's privacy policy.
+
+Players in the European Economic Area, the UK and Switzerland are first asked for consent through Google's consent message (User Messaging Platform), and see personalized or non-personalized ads according to their choice. You can change your choice at any time from "Ad privacy settings" on the in-game pause screen.
+ You can reset the advertising ID or opt out of personalized ads in your device settings.
+→ [Google Privacy Policy](https://policies.google.com/privacy)
+→ [Google advertising policies](https://policies.google.com/technologies/ads)
+
+## 2. How we use it
+- To run the worldwide leaderboard
+- To show ads, measure ad performance and prevent invalid clicks
+- To analyze app usage and diagnose performance and errors
+
+## 3. Storage and third parties
+- Leaderboard entries are stored on **Google Firebase (Firestore)** servers and kept until you ask us to delete them.
+- The advertising information in 1-2 is shared with Google AdMob to provide ads. We do not otherwise share personal information with third parties.
+- "Share" sends a message to an app you choose; the app collects nothing in the process.
+- "More games to try": to show other games by the same developer, the app downloads a public list of games and their icons from GitHub Pages (kwanghyeon-cpu.github.io) once a day. No information about you is sent, but, as with any internet request, technical information such as your IP address may reach GitHub's servers. Tapping a game opens Google Play or that game's web page.
+- Third-party services used: Google Firebase, Google AdMob, GitHub Pages (game list)
+
+## 4. Your rights
+To have a leaderboard entry you submitted deleted, contact us at the address below.
+
+## 5. Children
+The app is not directed at children under 14 and does not knowingly collect personal information from them.
+
+## 6. Contact
+**KH Company** (kwanghyeon@kakao.com)
+
+## 7. Changes
+This policy may change with the law or the service; changes will be posted on this page.

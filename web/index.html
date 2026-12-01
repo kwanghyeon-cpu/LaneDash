@@ -18,7 +18,7 @@
     <section id="screen-home" class="screen active">
       <div class="home-content">
         <h1 class="title">LANE<br/>DASH</h1>
-        <p class="subtitle">도시를 달리는 레트로 차선 러너</p>
+        <p class="subtitle" data-i18n="home_tagline">도시를 달리는 레트로 차선 러너</p>
         <p id="home-best" class="best-text"></p>
         <button id="btn-play" class="btn btn-primary btn-big">PLAY</button>
       </div>
@@ -28,19 +28,19 @@
     <!-- CITY SELECT -->
     <section id="screen-city" class="screen">
       <div class="select-header">
-        <h2>도시 선택</h2>
+        <h2 data-i18n="city_select_title">도시 선택</h2>
       </div>
       <div id="city-grid" class="card-grid"></div>
-      <button id="btn-city-next" class="btn btn-primary btn-wide">다음: 자동차 선택</button>
+      <button id="btn-city-next" class="btn btn-primary btn-wide" data-i18n="city_select_next">다음: 자동차 선택</button>
     </section>
 
     <!-- CAR SELECT -->
     <section id="screen-car" class="screen">
       <div class="select-header">
-        <h2>자동차 선택</h2>
+        <h2 data-i18n="car_select_title">자동차 선택</h2>
       </div>
       <div id="car-grid" class="card-grid"></div>
-      <button id="btn-car-start" class="btn btn-primary btn-wide">게임 시작</button>
+      <button id="btn-car-start" class="btn btn-primary btn-wide" data-i18n="car_select_start">게임 시작</button>
     </section>
 
     <!-- GAME -->
@@ -66,18 +66,18 @@
       <div id="hud-toast" class="hud-toast"></div>
 
       <div class="hw-controls">
-        <button id="btn-lane-left" class="lane-btn hw-btn" aria-label="왼쪽 차선"><span data-icon="caretLeft"></span></button>
-        <button id="btn-lane-right" class="lane-btn hw-btn" aria-label="오른쪽 차선"><span data-icon="caretRight"></span></button>
+        <button id="btn-lane-left" class="lane-btn hw-btn" aria-label="왼쪽 차선" data-i18n-aria="lane_left"><span data-icon="caretLeft"></span></button>
+        <button id="btn-lane-right" class="lane-btn hw-btn" aria-label="오른쪽 차선" data-i18n-aria="lane_right"><span data-icon="caretRight"></span></button>
       </div>
-      <button id="btn-pause" class="lane-btn pause-btn" aria-label="일시정지"><span data-icon="pause"></span></button>
-      <p class="controls-hint">← / → 키나 버튼으로 한 차선씩 이동, P 키로 일시정지</p>
+      <button id="btn-pause" class="lane-btn pause-btn" aria-label="일시정지" data-i18n-aria="pause"><span data-icon="pause"></span></button>
+      <p class="controls-hint" data-i18n="controls_hint">← / → 키나 버튼으로 한 차선씩 이동, P 키로 일시정지</p>
 
       <div id="pause-overlay" class="overlay hidden">
         <div class="pause-card">
-          <h2 class="pause-title">일시정지</h2>
-          <button id="btn-resume" class="btn btn-primary overlay-btn"><span data-icon="play"></span>계속하기</button>
+          <h2 class="pause-title" data-i18n="pause_title">일시정지</h2>
+          <button id="btn-resume" class="btn btn-primary overlay-btn"><span data-icon="play"></span><span data-i18n="pause_resume">계속하기</span></button>
           <div class="overlay-btn-row">
-            <button id="btn-pause-restart" class="btn btn-secondary"><span data-icon="retry"></span>다시 시작</button>
+            <button id="btn-pause-restart" class="btn btn-secondary"><span data-icon="retry"></span><span data-i18n="pause_restart">다시 시작</span></button>
             <button id="btn-pause-home" class="btn btn-secondary"><span data-icon="home"></span>HOME</button>
           </div>
         </div>
@@ -96,13 +96,13 @@
           </div>
           <div class="overlay-col overlay-col-actions">
             <div id="gameover-qualify" class="qualify-block hidden">
-              <p class="qualify-badge"><span data-icon="trophy"></span>TOP 10 진입!</p>
-              <input id="score-name-input" class="name-input" type="text" maxlength="12" placeholder="이름 입력" />
-              <button id="btn-submit-score" class="btn btn-primary overlay-btn">등록하기</button>
+              <p class="qualify-badge"><span data-icon="trophy"></span><span data-i18n="rank_qualified">TOP 10 진입!</span></p>
+              <input id="score-name-input" class="name-input" type="text" maxlength="12" placeholder="이름 입력" data-i18n-placeholder="rank_name_hint" />
+              <button id="btn-submit-score" class="btn btn-primary overlay-btn" data-i18n="rank_submit">등록하기</button>
             </div>
             <div class="overlay-btn-row">
-              <button id="btn-view-leaderboard" class="btn btn-secondary"><span data-icon="ranking"></span>순위표</button>
-              <button id="btn-share" class="btn btn-secondary"><span data-icon="share"></span><span class="btn-label">공유하기</span></button>
+              <button id="btn-view-leaderboard" class="btn btn-secondary"><span data-icon="ranking"></span><span data-i18n="leaderboard">순위표</span></button>
+              <button id="btn-share" class="btn btn-secondary"><span data-icon="share"></span><span class="btn-label" data-i18n="share">공유하기</span></button>
             </div>
             <div class="overlay-btn-row">
               <button id="btn-retry" class="btn btn-primary"><span data-icon="retry"></span>RETRY</button>
@@ -118,39 +118,40 @@
     <section id="screen-leaderboard" class="screen">
       <div class="select-header">
         <h2>TOP 10</h2>
-        <p class="leaderboard-subtitle">전체 순위</p>
+        <p class="leaderboard-subtitle" data-i18n="leaderboard_subtitle">전체 순위</p>
       </div>
       <div id="leaderboard-list" class="leaderboard-list"></div>
       <div id="leaderboard-related" class="related-card hidden"></div>
-      <button id="btn-leaderboard-home" class="btn btn-primary btn-wide">홈으로</button>
+      <button id="btn-leaderboard-home" class="btn btn-primary btn-wide" data-i18n="leaderboard_home">홈으로</button>
     </section>
 
     <!-- SOUND SETTINGS (accessible from any screen) -->
-    <button id="btn-settings" class="settings-btn" aria-label="사운드 설정"><span data-icon="gear"></span></button>
+    <button id="btn-settings" class="settings-btn" aria-label="사운드 설정" data-i18n-aria="settings_title"><span data-icon="gear"></span></button>
     <div id="settings-panel" class="settings-panel hidden">
       <div class="settings-card">
-        <h3>사운드 설정</h3>
+        <h3 data-i18n="settings_title">사운드 설정</h3>
         <label class="settings-row">
-          <span>배경음악</span>
+          <span data-i18n="settings_bgm">배경음악</span>
           <input id="bgm-volume" type="range" min="0" max="100" step="1" />
           <span id="bgm-volume-value" class="settings-value">85</span>
         </label>
         <label class="settings-row">
-          <span>효과음</span>
+          <span data-i18n="settings_sfx">효과음</span>
           <input id="sfx-volume" type="range" min="0" max="100" step="1" />
           <span id="sfx-volume-value" class="settings-value">100</span>
         </label>
         <label class="settings-row">
-          <span><span data-icon="vibrate"></span>진동</span>
+          <span><span data-icon="vibrate"></span><span data-i18n="settings_vibration">진동</span></span>
           <input id="vibration-toggle" type="checkbox" />
-          <span class="settings-hint">모바일 브라우저에서만 동작</span>
+          <span class="settings-hint" data-i18n="settings_vibration_hint">모바일 브라우저에서만 동작</span>
         </label>
-        <button id="btn-settings-close" class="btn btn-primary btn-wide">닫기</button>
+        <button id="btn-settings-close" class="btn btn-primary btn-wide" data-i18n="settings_close">닫기</button>
       </div>
     </div>
 
   </div>
 
+  <script src="js/i18n.js?v=1"></script>
   <script src="js/catalog.js?v=15"></script>
   <script src="js/icons.js?v=3"></script>
   <!-- Same Firebase project as the Android app (lanedash-2cc5d), so scores set here land
@@ -162,7 +163,7 @@
   <script src="js/art.js?v=1"></script>
   <script src="js/highway-engine.js?v=17"></script>
   <script src="js/highway-render.js?v=14"></script>
-  <script src="js/related.js?v=1"></script>
-  <script src="js/main.js?v=23"></script>
+  <script src="js/related.js?v=2"></script>
+  <script src="js/main.js?v=24"></script>
 </body>
 </html>

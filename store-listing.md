@@ -44,6 +44,68 @@ SUV, 스포츠카, 세단, 승합차 중 마음에 드는 차로 달려보세요
 
 ---
 
+## English (en-US)
+
+### App name
+Lane Dash
+
+### Short description (80 characters max)
+Dodge traffic through retro pixel cities in a vertical arcade racer. Go global!
+
+(Length: 79 characters)
+
+### Full description (4000 characters max)
+
+LANE DASH — a retro lane runner through the city
+
+Weave between lanes and race through the city! Squeeze past obstacles, grab fuel and see how far you can go in this pixel-art arcade racer.
+
+Vertical, behind-the-car arcade racing
+A curving five-lane road seen from behind your car. Tap left or right to move one lane at a time, and dodge traffic, cones and barriers that get denser as you speed up.
+
+Four cities
+Race in front of the skylines of Seoul, Tokyo, New York and Paris.
+
+Pick your ride
+Choose an SUV, a sports car, a sedan or a van.
+
+Near-miss bonus
+Change lanes just before you hit something to earn bonus points and fuel.
+
+Power-ups
+- Fuel can: refills your tank
+- Shield: smash through obstacles for 6 seconds
+- Magnet: pulls in fuel from every lane for 8 seconds
+
+Worldwide TOP 10
+Compete with players around the world on the live global leaderboard, and leave your name when you make the top 10.
+
+Handy extras
+Pause, vibration feedback and score sharing.
+
+One more try
+Crashed just short of a record? Watch an ad and keep going from where you were.
+
+(Length: 1062 characters)
+
+---
+## 릴리스 노트 — 3.1.0 (versionCode 26)
+
+Play Console의 "이 버전의 새로운 기능" 칸에 그대로 붙여 넣으세요 (언어별 500자 이내: 한국어 85자, 영어 164자).
+
+<ko-KR>
+이제 영어로도 즐길 수 있어요!
+• 휴대전화 언어가 한국어가 아니면 모든 화면이 영어로 나와요
+• 전 세계 더 많은 플레이어와 TOP 10을 겨뤄 보세요
+</ko-KR>
+
+<en-US>
+Lane Dash now speaks English!
+• Every screen is in English when your phone isn't set to Korean
+• Race players from more countries for a spot in the worldwide TOP 10
+</en-US>
+
+---
 ## 릴리스 노트 — 3.0.9 (versionCode 25)
 
 Play Console의 "이 버전의 새로운 기능" 칸에 그대로 붙여 넣으세요 (언어별 500자 이내: 한국어 177자, 영어 352자). 3.0.6·3.0.7은 올리지 않아 그 내용(도로·난이도)을 이 버전에 합쳤습니다.

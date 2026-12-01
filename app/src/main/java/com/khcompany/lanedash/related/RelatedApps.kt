@@ -15,6 +15,9 @@ data class RelatedApp(
     val isPublic: Boolean,
     val web: String?,
     val iconUrl: String?,
+    /** English name and pitch for non-Korean players; an app without them is left out for those players. */
+    val nameEn: String? = null,
+    val taglineEn: String? = null,
 )
 
 data class RelatedCatalog(
@@ -59,14 +62,20 @@ object RelatedApps {
                     isPublic = a.optBoolean("public", false),
                     web = a.stringOrNull("web"),
                     iconUrl = a.stringOrNull("icon"),
+                    nameEn = a.stringOrNull("name_en"),
+                    taglineEn = a.stringOrNull("tagline_en"),
                 )
             }
         }
         return RelatedCatalog(groups, apps)
     }
 
-    /** Other apps from every group this app is in, in order, without repeats or apps that have nowhere to go. */
-    fun siblings(catalog: RelatedCatalog, selfId: String = SELF_ID): List<RelatedApp> =
+    /**
+     * Other apps from every group this app is in, in order, without repeats or apps that have nowhere to go.
+     * For non-Korean players ([korean] false) names and pitches switch to English, and apps without English
+     * text are left out.
+     */
+    fun siblings(catalog: RelatedCatalog, selfId: String = SELF_ID, korean: Boolean = true): List<RelatedApp> =
         catalog.groups
             .filter { (_, ids) -> selfId in ids }
             .flatMap { (_, ids) -> ids }
@@ -74,6 +83,13 @@ object RelatedApps {
             .filter { it != selfId }
             .mapNotNull { catalog.apps[it] }
             .filter { linkFor(it) != null }
+            .mapNotNull { app ->
+                when {
+                    korean -> app
+                    app.nameEn == null -> null
+                    else -> app.copy(name = app.nameEn, tagline = app.taglineEn ?: "")
+                }
+            }
 
     /** Public apps go to the Play Store; unreleased ones to their web build; neither → not shown. */
     fun linkFor(app: RelatedApp): RelatedLink? = when {

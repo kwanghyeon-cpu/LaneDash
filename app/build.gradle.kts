@@ -26,8 +26,8 @@ android {
         applicationId = "com.khcompany.lanedash"
         minSdk = 26
         targetSdk = 37
-        versionCode = 25
-        versionName = "3.0.9"
+        versionCode = 26
+        versionName = "3.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -72,6 +72,8 @@ dependencies {
     implementation(platform("com.google.firebase:firebase-bom:34.19.0"))
     implementation("com.google.firebase:firebase-firestore")
     implementation("com.google.android.gms:play-services-ads:25.5.0")
+    // Google's consent message (GDPR) for players in the EEA, UK and Switzerland, required before ads there.
+    implementation("com.google.android.ump:user-messaging-platform:4.0.0")
     // play-services-base still pulls in androidx.fragment 1.1.0, which Play flags as outdated.
     implementation("androidx.fragment:fragment:1.8.9")
     implementation(platform(libs.androidx.compose.bom))

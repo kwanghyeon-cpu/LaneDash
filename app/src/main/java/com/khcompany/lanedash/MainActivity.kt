@@ -22,7 +22,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         hideSystemBars()
-        adManager.init()
+        adManager.init(this)
         setContent {
             LaneDashTheme {
                 Surface(
