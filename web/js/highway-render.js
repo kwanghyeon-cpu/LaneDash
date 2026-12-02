@@ -15,6 +15,14 @@ const HW_GRASS = '#2E7D32';
 const HW_GRASS_DARK = '#276B2A';
 const HW_RUMBLE_RED = '#C4343A';
 const HW_RUMBLE_WHITE = '#D8D8D8';
+/**
+ * Art style trial: 'pixel' (retro, default) or 'smooth' (clean casual illustration), picked with ?art=smooth.
+ * Smooth mode draws the road as continuous shapes and loads sprites from assets/smooth/ when present.
+ */
+let HW_ART_STYLE = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('art') === 'smooth') ? 'smooth' : 'pixel';
+const HW_SMOOTH_GRASS = '#5DB86A';
+const HW_SMOOTH_CURB_A = '#EF7B6B';
+const HW_SMOOTH_CURB_B = '#F6F1E7';
 /** Scale applied to the road layer so its vibration never exposes an empty edge. */
 const HW_SHAKE_ZOOM = 1.02;
 const HW_MAX_LEAN_DEGREES = 4;
@@ -196,6 +204,15 @@ function drawHighwayFrame(ctx, w, h, engine, city, car, images) {
   ctx.fillStyle = mixHex(grassLight, grassDark, bandBlur);
   ctx.fillRect(0, horizonY, w, roadH);
 
+  if (HW_ART_STYLE === 'smooth') drawSmoothRoad(ctx, w, h, horizonY, roadH, engine, city, bandBlur, dashBlur);
+  else drawPixelRoad(ctx, w, horizonY, roadH, engine, city, bandBlur, dashBlur, grassLight, grassDark);
+
+  drawHighwayRoadside(ctx, w, h, engine.z, horizonY, rowH, city);
+  drawHighwayFrameRest(ctx, w, h, horizonY, roadH, rowH, speedRatio, fancy, engine, city, car, images);
+}
+
+/** The original retro look: every screen row is a flat strip, so edges step like 16-bit racers. */
+function drawPixelRoad(ctx, w, horizonY, roadH, engine, city, bandBlur, dashBlur, grassLight, grassDark) {
   const darkGrass = new Path2D();
   const roadLight = new Path2D();
   const roadDark = new Path2D();
@@ -249,8 +266,95 @@ function drawHighwayFrame(ctx, w, h, engine, city, car, images) {
   }
   ctx.fillStyle = hexA(city.roadLineColor, 0.9 * (1 - dashBlur));
   ctx.fill(laneMarks);
+}
 
-  drawHighwayRoadside(ctx, w, h, engine.z, horizonY, rowH, city);
+/**
+ * Clean casual look (trial, ?art=smooth): the road is one continuous shape through the strip centers, so its
+ * edges and curves are smooth; grass is a soft gradient and the speed bands are faint.
+ */
+function drawSmoothRoad(ctx, w, h, horizonY, roadH, engine, city, bandBlur, dashBlur) {
+  const n = hwStrips.count;
+  if (n < 2) return;
+  // Edge points: the screen bottom, each strip's middle row, then the horizon.
+  const ys = [h + 2], cx = [hwStrips.centerX[0]], hw = [hwStrips.halfWidth[0]];
+  for (let i = 0; i < n; i++) {
+    ys.push((hwStrips.yTop[i] + hwStrips.yBottom[i]) / 2);
+    cx.push(hwStrips.centerX[i]);
+    hw.push(hwStrips.halfWidth[i]);
+  }
+  ys.push(horizonY); cx.push(hwStrips.centerX[n - 1]); hw.push(roadHalfWidth(0, w));
+  const m = ys.length;
+  const quad = (path, k, a0, a1) => { // between edge points k and k+1, lateral a0..a1 in half-widths
+    path.moveTo(cx[k] + a0 * hw[k], ys[k]);
+    path.lineTo(cx[k] + a1 * hw[k], ys[k]);
+    path.lineTo(cx[k + 1] + a1 * hw[k + 1], ys[k + 1]);
+    path.lineTo(cx[k + 1] + a0 * hw[k + 1], ys[k + 1]);
+    path.closePath();
+  };
+  const bandOf = (k) => hwStrips.band[Math.min(n - 1, Math.max(0, k - 1))];
+  const faint = 1 - bandBlur * 2;
+
+  // Grass: a soft gradient that lightens into the haze, with barely-there mowing bands.
+  const grass = mixHexToHex(HW_SMOOTH_GRASS, city.haze, 0.08);
+  const g = ctx.createLinearGradient(0, horizonY, 0, h);
+  g.addColorStop(0, mixHex(grass, city.haze, 0.25));
+  g.addColorStop(1, mixHex(grass, '#1E5C2A', 0.25));
+  ctx.fillStyle = g;
+  ctx.fillRect(0, horizonY, w, roadH);
+  const mow = new Path2D();
+  for (let k = 0; k < m - 1; k++) if (bandOf(k)) { mow.rect(0, ys[k + 1], w, ys[k] - ys[k + 1] + 0.5); }
+  ctx.fillStyle = `rgba(255,255,255,${(0.05 * faint).toFixed(3)})`;
+  ctx.fill(mow);
+
+  // Curb: soft coral and cream blocks just outside the road edge.
+  const curbA = new Path2D(), curbB = new Path2D();
+  for (let k = 0; k < m - 1; k++) {
+    const p = bandOf(k) ? curbA : curbB;
+    quad(p, k, -1.12, -1); quad(p, k, 1, 1.12);
+  }
+  ctx.fillStyle = mixHex(HW_SMOOTH_CURB_A, HW_SMOOTH_CURB_B, bandBlur); ctx.fill(curbA);
+  ctx.fillStyle = mixHex(HW_SMOOTH_CURB_B, HW_SMOOTH_CURB_A, bandBlur); ctx.fill(curbB);
+
+  // Asphalt: one shape, a little lighter toward the horizon, with faint bands.
+  const road = new Path2D();
+  road.moveTo(cx[0] - hw[0], ys[0]);
+  for (let k = 1; k < m; k++) road.lineTo(cx[k] - hw[k], ys[k]);
+  for (let k = m - 1; k >= 0; k--) road.lineTo(cx[k] + hw[k], ys[k]);
+  road.closePath();
+  const rg = ctx.createLinearGradient(0, horizonY, 0, h);
+  rg.addColorStop(0, mixHex(city.roadColor, city.haze, 0.35));
+  rg.addColorStop(1, mixHex(city.roadColor, '#FFFFFF', 0.06));
+  ctx.fillStyle = rg;
+  ctx.fill(road);
+  const sheen = new Path2D();
+  for (let k = 0; k < m - 1; k++) if (bandOf(k)) quad(sheen, k, -1, 1);
+  ctx.fillStyle = `rgba(255,255,255,${(0.035 * faint).toFixed(3)})`;
+  ctx.fill(sheen);
+
+  // Solid white edge lines and lane dashes, all as continuous quads.
+  const edges = new Path2D(), dashes = new Path2D(), farLines = new Path2D(), blurred = new Path2D();
+  for (let k = 0; k < m - 1; k++) {
+    quad(edges, k, -0.97, -0.94); quad(edges, k, 0.94, 0.97);
+    const depth = hwStrips.dz[Math.min(n - 1, Math.max(0, k - 1))];
+    const phase = (engine.z + depth) / HW_DASH_PERIOD;
+    const on = phase - Math.floor(phase) < HW_DASH_FRACTION;
+    for (let d = 1; d < HW_LANE_COUNT; d++) {
+      const a = -1 + HW_LANE_SPACING * d;
+      if (depth > HW_DASH_FADE_DISTANCE) quad(farLines, k, a - 0.015, a + 0.015);
+      else {
+        if (on) quad(dashes, k, a - 0.02, a + 0.02);
+        if (dashBlur > 0) quad(blurred, k, a - 0.02, a + 0.02);
+      }
+    }
+  }
+  ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.fill(edges);
+  ctx.fillStyle = hexA(city.roadLineColor, 0.35); ctx.fill(farLines);
+  if (dashBlur > 0) { ctx.fillStyle = hexA(city.roadLineColor, 0.9 * HW_DASH_FRACTION * dashBlur); ctx.fill(blurred); }
+  ctx.fillStyle = hexA(city.roadLineColor, 0.9 * (1 - dashBlur)); ctx.fill(dashes);
+}
+
+/** Everything after the road surface and roadside: haze, pickups, traffic, the player, effects. */
+function drawHighwayFrameRest(ctx, w, h, horizonY, roadH, rowH, speedRatio, fancy, engine, city, car, images) {
   if (fancy) {
     drawRoadHaze(ctx, city, w, horizonY, roadH);
     drawHighwaySpeedLines(ctx, w, h, speedRatio, engine.elapsedSeconds, horizonY + roadH * 0.2);

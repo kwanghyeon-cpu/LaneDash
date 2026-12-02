@@ -46,7 +46,13 @@ const images = {};
 function preloadImage(path) {
   if (images[path]) return images[path];
   const img = new Image();
-  img.src = path + '?v=' + ASSET_VERSION;
+  // Smooth-art trial: same file name under assets/smooth/, falling back to the pixel art until it exists.
+  if (HW_ART_STYLE === 'smooth' && path.startsWith('assets/')) {
+    img.onerror = () => { img.onerror = null; img.src = path + '?v=' + ASSET_VERSION; };
+    img.src = path.replace('assets/', 'assets/smooth/') + '?v=' + ASSET_VERSION;
+  } else {
+    img.src = path + '?v=' + ASSET_VERSION;
+  }
   images[path] = img;
   return img;
 }
