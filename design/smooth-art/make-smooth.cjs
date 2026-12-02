@@ -34,7 +34,17 @@ const files = fs.existsSync(SRC) ? fs.readdirSync(SRC).filter((f) => /\.(png|web
 for (const f of files) {
   const id = path.parse(f).name;
   const src = path.join(SRC, f);
-  if (HAZE[id]) backdrop(id, src); else sprite(id, src);
+  if (HAZE[id]) backdrop(id, src);
+  else if (id === 'home_portrait') title(id, src);
+  else sprite(id, src);
+}
+
+/** Title screen: fills 1080x2160 (the app crops it top-weighted, the web centers it). */
+function title(id, src) {
+  fs.mkdirSync(path.join(OUT, 'ui'), { recursive: true });
+  const out = path.join(OUT, 'ui', `${id}.png`);
+  magick(src, '-resize', '1080x2160^', '-gravity', 'center', '-extent', '1080x2160', '-strip', '-define', 'png:compression-level=9', out);
+  console.log(`title ${id}: 1080x2160, ${(fs.statSync(out).size / 1e6).toFixed(2)}MB (check the bottom-right corner for a watermark)`);
 }
 
 function backdrop(id, src) {
@@ -75,7 +85,10 @@ function sprite(id, src) {
   // Flood the white background from every corner (the outline keeps the white license plate inside),
   // eat the 1 px white fringe, trim, and size like the pixel sprites.
   const fills = [[0, 0], [W - 1, 0], [0, H - 1], [W - 1, H - 1]].flatMap(([x, y]) => ['-draw', `color ${x},${y} floodfill`]);
-  magick(src, '-alpha', 'set', '-fuzz', '8%', '-fill', 'none', ...fills,
+  // The generator's sparkle watermark sits in the bottom-right margin; whiten that corner first so it can't
+  // survive as a floating island that the trim would keep.
+  const corner = ['-fill', 'white', '-draw', `rectangle ${Math.round(W * 0.88)},${Math.round(H * 0.88)} ${W},${H}`];
+  magick(src, ...corner, '-alpha', 'set', '-fuzz', '8%', '-fill', 'none', ...fills,
     '-channel', 'A', '-morphology', 'Erode', 'Disk:1.5', '+channel',
     '-trim', '+repage', '-resize', '384x', '-strip', '-define', 'png:compression-level=9', out);
   const dims = magick('identify', '-format', '%wx%h', out).toString().trim();
