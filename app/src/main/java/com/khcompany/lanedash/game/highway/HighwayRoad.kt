@@ -2,6 +2,7 @@ package com.khcompany.lanedash.game.highway
 
 import kotlin.math.floor
 import kotlin.math.sin
+import kotlin.math.tanh
 
 // Behind-the-car "OutRun" road. The screen is split at a horizon; every screen row below it
 // shows a slice of road at a distance dz ahead of the camera, found from the row's fraction
@@ -88,6 +89,13 @@ fun curveAt(z: Float): Float {
  * The visible road as horizontal strips from the bottom edge up to the horizon, recomputed
  * every frame into preallocated arrays (no per-frame allocation).
  */
+/**
+ * Steepest sideways run of the road's center line, in pixels per pixel climbed. Near the horizon the
+ * bend's projected offset grows very fast, which laid the far end of a curve almost flat and squashed it;
+ * the steps are eased toward this slope instead (gentle steps are left as they are).
+ */
+const val HW_BEND_MAX_SLOPE = 1.0f
+
 class RoadStrips(val capacity: Int = 200) {
     var count = 0
         private set
@@ -107,6 +115,10 @@ class RoadStrips(val capacity: Int = 200) {
     /** 0 or 1: which of the two alternating stripe shades this strip uses. */
     val band = IntArray(capacity)
 
+    /** Where the far end would sit without the slope limit (the skyline follows this). */
+    var farCenterX = 0f
+        private set
+
     fun compute(
         cameraZ: Float,
         screenWidth: Float,
@@ -122,6 +134,8 @@ class RoadStrips(val capacity: Int = 200) {
         var dxAcc = 0f
         var xOff = 0f
         var bendAtBottom = 0f
+        var rawPrev = 0f
+        val maxStep = HW_BEND_MAX_SLOPE * rowHeight
         var y = bottomY
         while (n < capacity && y - rowHeight > horizonY + 1f) {
             val t = ((y - rowHeight / 2f) - horizonY) / roadHeight
@@ -140,13 +154,16 @@ class RoadStrips(val capacity: Int = 200) {
             halfWidth[n] = roadHalfWidth(t, screenWidth)
             val bend = xOff * hw0 * t
             if (n == 0) bendAtBottom = bend
-            centerX[n] = screenWidth / 2f + bend - bendAtBottom
+            val raw = screenWidth / 2f + bend - bendAtBottom
+            centerX[n] = if (n == 0) raw else centerX[n - 1] + maxStep * tanh((raw - rawPrev) / maxStep)
+            rawPrev = raw
             dz[n] = d
             band[n] = floor((cameraZ + d) / stripeLength).toInt() and 1
             n++
             y -= rowHeight
         }
         count = n
+        farCenterX = if (n == 0) screenWidth / 2f else rawPrev
     }
 
     /** Road center x at screen row [y], interpolated between the two nearest strips (no stair-stepping). */
@@ -175,4 +192,4 @@ const val HW_SKYLINE_FOLLOW = 0.2f
 
 /** Scroll, in pixels, for the skyline: positive moves it left (the road is bending right). */
 fun skylineScroll(strips: RoadStrips, screenWidth: Float): Float =
-    if (strips.count == 0) 0f else (strips.centerX[strips.count - 1] - screenWidth / 2f) * HW_SKYLINE_FOLLOW
+    if (strips.count == 0) 0f else (strips.farCenterX - screenWidth / 2f) * HW_SKYLINE_FOLLOW

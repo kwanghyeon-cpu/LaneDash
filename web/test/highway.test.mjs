@@ -14,13 +14,13 @@ function loadApi() {
   const src = fs.readFileSync(path.join(jsDir, 'highway-engine.js'), 'utf8');
   const ctx = vm.createContext({ Math, console });
   vm.runInContext(
-    src + '\n;globalThis.__api = { HighwayEngine, RoadStrips, HW, TRAFFIC_KINDS, HW_PLAYER_DZ, HW_LANE_CENTERS, HW_LANE_SPACING, HW_HORIZON_FRACTION, curveAt, requiredGapSeconds, skylineScroll, patternBlur, levelAt, topSpeedForLevel, tForDz, dzForT, roadHalfWidth, fadeForDz, HW_PLAYER_T, HW_DRAW_DISTANCE, HW_FADE_DISTANCE };',
+    src + '\n;globalThis.__api = { HighwayEngine, RoadStrips, HW, TRAFFIC_KINDS, HW_PLAYER_DZ, HW_LANE_CENTERS, HW_LANE_SPACING, HW_HORIZON_FRACTION, curveAt, requiredGapSeconds, skylineScroll, patternBlur, levelAt, topSpeedForLevel, tForDz, dzForT, roadHalfWidth, fadeForDz, HW_PLAYER_T, HW_DRAW_DISTANCE, HW_FADE_DISTANCE, HW_BEND_MAX_SLOPE };',
     ctx,
   );
   return ctx.__api;
 }
 
-const { HighwayEngine, RoadStrips, HW, TRAFFIC_KINDS, HW_PLAYER_DZ, HW_LANE_CENTERS, HW_LANE_SPACING, HW_HORIZON_FRACTION, curveAt, requiredGapSeconds, skylineScroll, patternBlur, levelAt, topSpeedForLevel, tForDz, dzForT, roadHalfWidth, fadeForDz, HW_PLAYER_T, HW_DRAW_DISTANCE, HW_FADE_DISTANCE } = loadApi();
+const { HighwayEngine, RoadStrips, HW, TRAFFIC_KINDS, HW_PLAYER_DZ, HW_LANE_CENTERS, HW_LANE_SPACING, HW_HORIZON_FRACTION, curveAt, requiredGapSeconds, skylineScroll, patternBlur, levelAt, topSpeedForLevel, tForDz, dzForT, roadHalfWidth, fadeForDz, HW_PLAYER_T, HW_DRAW_DISTANCE, HW_FADE_DISTANCE, HW_BEND_MAX_SLOPE } = loadApi();
 
 /** Small seeded PRNG so every run is reproducible. */
 function mulberry32(seed) {
@@ -167,6 +167,15 @@ test('the bottom of the road stays fixed whatever the bend', () => {
   assert.ok(widest > 40, 'the bend still shows at the far end: ' + widest);
 });
 
+test('the far end of a curve never lies flat', () => {
+  for (let z = 0; z < 4000; z += 5) {
+    const s = strips(z);
+    for (let i = 1; i < s.count; i++) {
+      assert.ok(Math.abs(s.centerX[i] - s.centerX[i - 1]) <= HW_BEND_MAX_SLOPE * ROW + 1e-3, 'z=' + z + ' strip ' + i);
+    }
+  }
+});
+
 test('indexForY maps rows to strips and clamps', () => {
   const s = strips();
   assert.equal(s.indexForY(H, H, ROW), 0);
@@ -179,7 +188,7 @@ test('the skyline leans against the bend and never drifts far', () => {
   for (let z = 0; z < 4000; z += 5) {
     const s = strips(z);
     const scroll = skylineScroll(s, W);
-    const farOffset = s.centerX[s.count - 1] - W / 2;
+    const farOffset = s.farCenterX - W / 2;
     if (Math.abs(farOffset) > 40) assert.equal(scroll > 0, farOffset > 0, 'scrolls the way the road bends at z=' + z);
     if (scroll > 10) right = true;
     if (scroll < -10) left = true;

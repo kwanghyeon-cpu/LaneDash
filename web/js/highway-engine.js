@@ -71,6 +71,13 @@ function curveAt(z) {
  * frame into preallocated arrays. Screen row fraction t (0 at the horizon, 1 at the bottom) maps
  * to depth dz = dzForT(t); the road's half-width is roadHalfWidth(t).
  */
+/**
+ * Steepest sideways run of the road's center line, in pixels per pixel climbed. Near the horizon the
+ * bend's projected offset grows very fast, which laid the far end of a curve almost flat and squashed it;
+ * the steps are eased toward this slope instead (gentle steps are left as they are).
+ */
+const HW_BEND_MAX_SLOPE = 1.0;
+
 class RoadStrips {
   constructor(capacity = 200) {
     this.capacity = capacity;
@@ -85,6 +92,8 @@ class RoadStrips {
     this.dz = new Float32Array(capacity);
     /** 0 or 1: which of the two alternating stripe shades this strip uses. */
     this.band = new Uint8Array(capacity);
+    /** Where the far end would sit without the slope limit (the skyline follows this). */
+    this.farCenterX = 0;
   }
 
   compute(cameraZ, screenWidth, horizonY, bottomY, rowHeight, stripeLength) {
@@ -95,6 +104,8 @@ class RoadStrips {
     let dxAcc = 0;
     let xOff = 0;
     let bendAtBottom = 0;
+    let rawPrev = 0;
+    const maxStep = HW_BEND_MAX_SLOPE * rowHeight;
     let y = bottomY;
     while (n < this.capacity && y - rowHeight > horizonY + 1) {
       const t = ((y - rowHeight / 2) - horizonY) / roadHeight;
@@ -113,13 +124,16 @@ class RoadStrips {
       this.halfWidth[n] = roadHalfWidth(t, screenWidth);
       const bend = xOff * hw0 * t;
       if (n === 0) bendAtBottom = bend;
-      this.centerX[n] = screenWidth / 2 + bend - bendAtBottom;
+      const raw = screenWidth / 2 + bend - bendAtBottom;
+      this.centerX[n] = n === 0 ? raw : this.centerX[n - 1] + maxStep * Math.tanh((raw - rawPrev) / maxStep);
+      rawPrev = raw;
       this.dz[n] = d;
       this.band[n] = Math.floor((cameraZ + d) / stripeLength) & 1;
       n++;
       y -= rowHeight;
     }
     this.count = n;
+    this.farCenterX = n === 0 ? screenWidth / 2 : rawPrev;
   }
 
   /** Road center x at screen row y, interpolated between the two nearest strips (no stair-stepping). */
@@ -149,7 +163,7 @@ const HW_SKYLINE_FOLLOW = 0.2;
 
 /** Scroll, in pixels, for the skyline: positive moves it left (the road is bending right). */
 function skylineScroll(strips, screenWidth) {
-  return strips.count === 0 ? 0 : (strips.centerX[strips.count - 1] - screenWidth / 2) * HW_SKYLINE_FOLLOW;
+  return strips.count === 0 ? 0 : (strips.farCenterX - screenWidth / 2) * HW_SKYLINE_FOLLOW;
 }
 
 /**

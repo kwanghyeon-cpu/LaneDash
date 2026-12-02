@@ -63,6 +63,18 @@ class HighwayRoadTest {
     }
 
     @Test
+    fun farEndOfACurve_neverLiesFlat() {
+        var z = 0f
+        while (z < 4000f) {
+            val s = strips(cameraZ = z)
+            for (i in 1 until s.count) {
+                assertTrue("z=$z strip $i", abs(s.centerX[i] - s.centerX[i - 1]) <= HW_BEND_MAX_SLOPE * 12f + 1e-3f)
+            }
+            z += 5f
+        }
+    }
+
+    @Test
     fun projection_isItsOwnInverseAndPutsTheCarWhereItBelongs() {
         assertEquals(HW_PLAYER_T, tForDz(HW_PLAYER_DZ), 1e-4f)
         for (dz in listOf(1.3f, 3f, 9f, 30f, 60f)) assertEquals(dz, dzForT(tForDz(dz)), 1e-3f)
@@ -127,7 +139,7 @@ class HighwayRoadTest {
         while (z < 4000f) {
             val s = strips(cameraZ = z)
             val scroll = skylineScroll(s, w)
-            val farOffset = s.centerX[s.count - 1] - w / 2f
+            val farOffset = s.farCenterX - w / 2f
             if (abs(farOffset) > 40f) assertTrue("scrolls the way the road bends at z=" + z, (scroll > 0f) == (farOffset > 0f))
             if (scroll > 10f) right = true
             if (scroll < -10f) left = true
