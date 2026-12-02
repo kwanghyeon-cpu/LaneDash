@@ -166,7 +166,7 @@ const shots = {
     const c = shotCanvas(), ctx = c.getContext('2d');
     const e = run({ seed: 3, seconds: 26, lane: 3, cars: [[1.8, -1, 'SUV'], [4.4, -3, 'SEDAN'], [8, -2, 'TRUCK']] });
     play(ctx, e, 'seoul', 'suv');
-    band(ctx, ...cap('gameplay'), { pill: LANG === 'ko' ? 'NEW 3.0' : null });
+    band(ctx, ...cap('gameplay'), { pill: 'NEW 3.2' });
     return c;
   },
   '02_nearmiss'() {
