@@ -4,41 +4,38 @@
 Lane Dash
 
 ## 짧은 설명 (80자 이내)
-레트로 픽셀아트 도시를 달리는 세로 화면 아웃런 레이싱! 전 세계 랭킹에 도전하세요
+부드러운 일러스트 도시를 질주하는 차선 러너! 레벨마다 빨라지는 도로에서 세계 랭킹에 도전하세요.
 
-(글자 수: 46자)
+(글자 수: 54자)
 
 ## 전체 설명 (4000자 이내)
 
-도시를 달리는 레트로 차선 러너, LANE DASH
+🚗 한 차선씩 도시를 질주하는 LANE DASH
+같은 차선을 달리는 게 아니라, 차선을 넘나들며 도시를 질주하세요!
+장애물을 피하고, 연료를 채우고, 최고 속도로 얼마나 멀리 갈 수 있는지 도전하는
+클래식 아케이드 감성의 캐주얼 레이싱 게임입니다.
 
-차선을 넘나들며 도시를 질주하세요! 장애물을 아슬아슬하게 피하고, 연료를 채우고, 얼마나 멀리 갈 수 있는지 도전하는 픽셀아트 아케이드 레이싱입니다.
+🏙️ 4개의 도시를 달려보세요
+서울, 도쿄, 뉴욕, 파리 — 각 도시마다 다른 스카이라인과 분위기 속에서
+부드러운 일러스트로 그려진 랜드마크를 배경으로 질주합니다.
 
-세로 화면, 차 뒤에서 바라보는 아웃런 스타일
-커브를 돌며 달리는 5차선 도로! 좌우 버튼으로 한 번에 한 차선씩 옮겨 가며, 속도가 오를수록 점점 빽빽해지는 차량과 라바콘·바리케이드를 피하세요.
+🚙 나만의 차량을 골라보세요
+SUV, 스포츠카, 세단, 승합차 — 4가지 개성 있는 차량 중 원하는 걸로 달려보세요.
 
-4개의 도시 배경
-서울, 도쿄, 뉴욕, 파리의 스카이라인을 배경으로 달려요.
+🛣️ 장애물을 피하고 연료를 관리하세요
+버스, 트럭, 세단, 콘, 바리케이드까지 — 다양한 장애물이 차선을 가로막습니다.
+연료가 떨어지기 전에 기름통 아이템을 챙겨서 계속 달리세요.
 
-나만의 차량
-SUV, 스포츠카, 세단, 승합차 중 마음에 드는 차로 달려보세요.
+⚡ 갈수록 빨라지는 레벨
+25초마다 레벨이 올라 점점 빨라지고, 오래 달릴수록 장애물이 더 빽빽해져요.
 
-아슬아슬하게 피하면 보너스!
-장애물에 닿기 직전에 차선을 바꾸면 근접 회피 보너스 점수와 연료를 드려요.
+🏆 전 세계 유저와 순위를 겨루세요
+실시간 글로벌 TOP 10 리더보드에서 다른 플레이어들과 최고 기록을 겨뤄보세요.
+순위권에 들면 이름을 남길 수 있어요.
 
-아이템
-- 연료통: 연료 보충
-- 방어막: 6초간 장애물을 부수며 통과
-- 자석: 8초간 모든 차선의 연료통을 끌어옴
-
-전 세계 TOP 10
-실시간 글로벌 순위표에서 다른 플레이어와 겨뤄보세요. 순위권에 들면 이름을 남길 수 있어요.
-
-편의 기능
-일시정지, 진동 피드백, 점수 공유하기를 지원합니다.
-
-광고 보고 한 번 더 도전
-아깝게 충돌했다면 광고를 보고 그 자리에서 이어서 도전할 수 있어요.
+📺 광고 보고 한 번 더 도전
+아깝게 충돌했다면, 광고 시청으로 그 자리에서 바로 이어서 도전할 수 있어요.
+간단한 조작, 중독성 있는 속도감, 산뜻한 그림 — Lane Dash에서 확인해보세요!
 
 함께 쓰면 좋은 앱: 요리조리 런 — 도시 산책로를 좌우로 요리조리 달리며 자전거와 강아지를 피하는 같은 개발자의 러닝 게임이에요.
 
@@ -50,21 +47,24 @@ SUV, 스포츠카, 세단, 승합차 중 마음에 드는 차로 달려보세요
 Lane Dash
 
 ### Short description (80 characters max)
-Dodge traffic through retro pixel cities in a vertical arcade racer. Go global!
+Dodge traffic through colorful cities in an arcade racer that keeps speeding up!
 
-(Length: 79 characters)
+(Length: 80 characters)
 
 ### Full description (4000 characters max)
 
-LANE DASH — a retro lane runner through the city
+LANE DASH — dash through the city, one lane at a time
 
-Weave between lanes and race through the city! Squeeze past obstacles, grab fuel and see how far you can go in this pixel-art arcade racer.
+Weave between lanes and race through the city! Squeeze past obstacles, grab fuel and see how far you can go in this colorful arcade racer.
 
 Vertical, behind-the-car arcade racing
 A curving five-lane road seen from behind your car. Tap left or right to move one lane at a time, and dodge traffic, cones and barriers that get denser as you speed up.
 
+Level up as you go
+Every 25 seconds you reach a new level and the road gets faster. The longer you last, the tighter the obstacles pack in.
+
 Four cities
-Race in front of the skylines of Seoul, Tokyo, New York and Paris.
+Race in front of the skylines of Seoul, Tokyo, New York and Paris, drawn as smooth, friendly illustrations.
 
 Pick your ride
 Choose an SUV, a sports car, a sedan or a van.
@@ -86,7 +86,7 @@ Pause, vibration feedback and score sharing.
 One more try
 Crashed just short of a record? Watch an ad and keep going from where you were.
 
-(Length: 1062 characters)
+(Length: 1248 characters)
 
 ---
 ## 릴리스 노트 — 3.2.0 (versionCode 27)
