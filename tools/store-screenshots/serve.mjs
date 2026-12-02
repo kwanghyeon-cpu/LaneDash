@@ -17,7 +17,7 @@ http.createServer((q, r) => {
     q.on('end', () => { fs.writeFileSync(path.join(outDir, name), Buffer.concat(chunks)); r.end('saved ' + name); });
     return;
   }
-  if (url.pathname === '/shots.html') { r.setHeader('content-type', 'text/html'); return r.end(fs.readFileSync(path.join(here, 'shots.html'))); }
+  if (/^\/(shots|feature)\.html$/.test(url.pathname)) { r.setHeader('content-type', 'text/html'); return r.end(fs.readFileSync(path.join(here, url.pathname.slice(1)))); }
   const p = decodeURIComponent(url.pathname);
   if (!p.startsWith('/web/')) { r.statusCode = 404; return r.end('nf'); }
   const f = path.join(webRoot, p.slice(5));
