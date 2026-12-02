@@ -89,6 +89,12 @@ Crashed just short of a record? Watch an ad and keep going from where you were.
 (Length: 1248 characters)
 
 ---
+## 다음 버전 올릴 때 할 일
+
+- [ ] 새 그래픽 이미지 업로드: 스토어 등록정보 → 그래픽 이미지(1024×500)를 `store-assets/feature-graphic-3.2/feature_ko.png`(한국어)·`feature_en.png`(영어)로 바꾼다. 제목을 왼쪽 끝에서 100px 넘게 떨어뜨려 Play의 16:9 카드에서 잘리지 않게 고친 판이다.
+
+---
+
 ## 릴리스 노트 — 3.2.1 (versionCode 28)
 
 Play Console의 "이 버전의 새로운 기능" 칸에 그대로 붙여 넣으세요 (언어별 500자 이내: 한국어 112자, 영어 206자).
