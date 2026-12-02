@@ -89,6 +89,29 @@ Crashed just short of a record? Watch an ad and keep going from where you were.
 (Length: 1062 characters)
 
 ---
+## 릴리스 노트 — 3.2.0 (versionCode 27)
+
+Play Console의 "이 버전의 새로운 기능" 칸에 그대로 붙여 넣으세요 (언어별 500자 이내: 한국어 132자, 영어 240자).
+
+<ko-KR>
+새 그림으로 확 바뀌었어요!
+• 도시·자동차·도로를 부드러운 일러스트로 새로 그렸어요
+• 도로를 달리는 다른 차들도 새 디자인이에요
+• 25초마다 레벨이 올라 점점 빨라져요
+• 오래 달릴수록 장애물이 더 빽빽해져요
+• 앱 용량이 줄었어요
+</ko-KR>
+
+<en-US>
+A brand-new look!
+• Cities, cars and the road are redrawn as smooth illustrations
+• All-new traffic designs on the road
+• Level up every 25 seconds — it keeps getting faster
+• Obstacles pack in tighter the longer you last
+• Smaller app size
+</en-US>
+
+---
 ## 릴리스 노트 — 3.1.0 (versionCode 26)
 
 Play Console의 "이 버전의 새로운 기능" 칸에 그대로 붙여 넣으세요 (언어별 500자 이내: 한국어 85자, 영어 164자).

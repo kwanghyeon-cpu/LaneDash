@@ -4,7 +4,7 @@
 그림은 깔끔한 캐주얼 일러스트(3.2부터, 그 전에는 픽셀아트)이고, 도로는 코드로 부드럽게 그린다(`drawSmoothRoad`).
 Android 앱(Kotlin, Jetpack Compose)과 웹 버전(HTML5/JS)이 같은 엔진 값을 쓴다.
 
-- 패키지 `com.khcompany.lanedash`, Google Play 출시 중. 버전은 `app/build.gradle.kts`(현재 3.1.0, versionCode 26)
+- 패키지 `com.khcompany.lanedash`, Google Play 출시 중. 버전은 `app/build.gradle.kts`(현재 3.2.0, versionCode 27)
 - GitHub 공개 저장소 `kwanghyeon-cpu/LaneDash`, 웹은 master의 `web/`가 GitHub Pages로 자동 배포된다:
   https://kwanghyeon-cpu.github.io/LaneDash/web/
 - 3.0부터 클래식(가로) 모드는 없앴다. 하이웨이 한 가지 모드뿐이다.
