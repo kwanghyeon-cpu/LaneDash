@@ -135,8 +135,15 @@ private const val ITEM_RADIUS = 0.17f
 // Clean casual look: soft grass, coral/cream curbs, solid white edge lines. Mirrors web/js/highway-render.js.
 private val ROAD_GRASS = Color(0xFF5DB86A)
 private val ROAD_GRASS_DEEP = Color(0xFF1E5C2A)
-private val CURB_A = Color(0xFFEF7B6B)
-private val CURB_B = Color(0xFFF6F1E7)
+private val ASPHALT = Color(0xFF4A505D)
+private val ASPHALT_DEEP = Color(0xFF22252D)
+private val CURB_COLOR = Color(0xFFCFCBC3)
+private val SIDEWALK_COLOR = Color(0xFFE4DFD5)
+private val SIDEWALK_EDGE = Color(0xFFB3AB9C)
+
+/** Outer edges, in road half-widths, of the curb and of the sidewalk beyond it. */
+private const val CURB_OUTER = 1.06f
+private const val SIDEWALK_OUTER = 1.25f
 
 /**
  * The game: a behind-the-car "OutRun" road. Lane buttons (or a sideways swipe) move one lane per
@@ -274,9 +281,7 @@ fun HighwayScreen(
                 cameraZ = engine.z,
                 horizonY = horizonY,
                 rowHeight = rowH,
-                postColor = lerp(Color(0xFF3A3F4B), city.haze, 0.15f),
-                lampColor = Color(0xFFFFE9A8),
-                bushColor = lerp(Color(0xFF1F5E27), city.haze, 0.2f),
+                haze = city.haze,
             )
             drawRoadHaze(city, horizonY)
             drawSpeedLines(
@@ -815,20 +820,25 @@ private inline fun DrawScope.withFade(fade: Float, bounds: Rect, block: DrawScop
 /** The reusable paths of the smooth road, filled once per color per frame. */
 private class SmoothRoadPaths {
     val mow = Path()
-    val curbA = Path()
-    val curbB = Path()
+    val walk = Path()
+    val walkEdge = Path()
+    val joints = Path()
+    val curb = Path()
+    val curbTop = Path()
+    val gutter = Path()
     val road = Path()
+    val shoulders = Path()
     val sheen = Path()
     val edges = Path()
     val dashes = Path()
     val farLines = Path()
     val blurred = Path()
-    fun reset() = listOf(mow, curbA, curbB, road, sheen, edges, dashes, farLines, blurred).forEach { it.reset() }
+    fun reset() = listOf(mow, walk, walkEdge, joints, curb, curbTop, gutter, road, shoulders, sheen, edges, dashes, farLines, blurred).forEach { it.reset() }
 }
 
 /**
  * The road as continuous shapes through the strip centers (no stair-stepped edges), soft grass with faint
- * mowing bands, coral/cream curbs, solid white edge lines and lane dashes. Mirrors drawSmoothRoad in
+ * mowing bands, a pale sidewalk, concrete curbs, slate asphalt, white edge lines and lane dashes. Mirrors drawSmoothRoad in
  * web/js/highway-render.js.
  */
 private fun DrawScope.drawSmoothRoad(
@@ -881,45 +891,77 @@ private fun DrawScope.drawSmoothRoad(
     for (k in 0 until m - 1) if (bandOf(k)) p.mow.addRect(Rect(0f, ys[k + 1], w, ys[k] + 0.5f))
     drawPath(p.mow, Color.White.copy(alpha = 0.05f * faint))
 
-    // Curbs just outside the road edge.
+    // Sidewalk: pale pavers between the curb and the grass. The joints pass by with the road, which
+    // keeps the sense of speed now that the curb is plain concrete.
     for (k in 0 until m - 1) {
-        val path = if (bandOf(k)) p.curbA else p.curbB
-        quad(path, k, -1.12f, -1f); quad(path, k, 1f, 1.12f)
+        quad(p.walk, k, -SIDEWALK_OUTER, -CURB_OUTER); quad(p.walk, k, CURB_OUTER, SIDEWALK_OUTER)
+        quad(p.walkEdge, k, -SIDEWALK_OUTER - 0.02f, -SIDEWALK_OUTER); quad(p.walkEdge, k, SIDEWALK_OUTER, SIDEWALK_OUTER + 0.02f)
+        if (bandOf(k) != bandOf(k + 1)) {
+            val y = ys[k + 1]
+            val jh = maxOf(0.7f, (ys[k] - ys[k + 1]) * 0.18f)
+            for (side in intArrayOf(-1, 1)) {
+                val x0 = cx[k + 1] + side * CURB_OUTER * hw[k + 1]
+                val x1 = cx[k + 1] + side * SIDEWALK_OUTER * hw[k + 1]
+                p.joints.addRect(Rect(minOf(x0, x1), y - jh / 2f, maxOf(x0, x1), y + jh / 2f))
+            }
+        }
     }
-    drawPath(p.curbA, lerp(CURB_A, CURB_B, bandBlur))
-    drawPath(p.curbB, lerp(CURB_B, CURB_A, bandBlur))
+    drawPath(p.walk, Brush.verticalGradient(listOf(lerp(SIDEWALK_COLOR, city.haze, 0.35f), SIDEWALK_COLOR), startY = horizonY, endY = h))
+    drawPath(p.joints, Color(0xFF786E5F).copy(alpha = 0.22f * faint))
+    drawPath(p.walkEdge, lerp(SIDEWALK_EDGE, city.haze, 0.2f))
 
-    // Asphalt: one shape, a little lighter toward the horizon, with faint bands.
+    // Curb: plain concrete with a lit top edge and a thin shadow where it meets the road.
+    for (k in 0 until m - 1) {
+        quad(p.curb, k, -CURB_OUTER, -1f); quad(p.curb, k, 1f, CURB_OUTER)
+        quad(p.curbTop, k, -CURB_OUTER, -CURB_OUTER + 0.02f); quad(p.curbTop, k, CURB_OUTER - 0.02f, CURB_OUTER)
+        quad(p.gutter, k, -1.012f, -1f); quad(p.gutter, k, 1f, 1.012f)
+    }
+    drawPath(p.curb, lerp(CURB_COLOR, city.haze, 0.15f))
+    drawPath(p.curbTop, Color.White.copy(alpha = 0.55f))
+    drawPath(p.gutter, Color(0xFF14161E).copy(alpha = 0.35f))
+
+    // Asphalt: one cool slate shape for every city, lighter into the haze, darker toward its edges.
     p.road.moveTo(cx[0] - hw[0], ys[0])
     for (k in 1 until m) p.road.lineTo(cx[k] - hw[k], ys[k])
     for (k in m - 1 downTo 0) p.road.lineTo(cx[k] + hw[k], ys[k])
     p.road.close()
+    val asphalt = lerp(ASPHALT, city.haze, 0.08f)
     drawPath(
         p.road,
-        Brush.verticalGradient(listOf(lerp(city.roadColor, city.haze, 0.35f), lerp(city.roadColor, Color.White, 0.06f)), startY = horizonY, endY = h),
+        Brush.verticalGradient(
+            0f to lerp(asphalt, city.haze, 0.4f),
+            0.5f to lerp(asphalt, Color.White, 0.02f),
+            1f to lerp(asphalt, ASPHALT_DEEP, 0.3f),
+            startY = horizonY,
+            endY = h,
+        ),
     )
-    for (k in 0 until m - 1) if (bandOf(k)) quad(p.sheen, k, -1f, 1f)
-    drawPath(p.sheen, Color.White.copy(alpha = 0.035f * faint))
-
-    // Solid white edge lines and lane dashes, all as continuous quads.
     for (k in 0 until m - 1) {
-        quad(p.edges, k, -0.97f, -0.94f); quad(p.edges, k, 0.94f, 0.97f)
+        quad(p.shoulders, k, -1f, -0.8f); quad(p.shoulders, k, 0.8f, 1f)
+        if (bandOf(k)) quad(p.sheen, k, -1f, 1f)
+    }
+    drawPath(p.shoulders, Color(0xFF0F121A).copy(alpha = 0.12f))
+    drawPath(p.sheen, Color.White.copy(alpha = 0.02f * faint))
+
+    // Solid white edge lines and white lane dashes, all as continuous quads.
+    for (k in 0 until m - 1) {
+        quad(p.edges, k, -0.965f, -0.935f); quad(p.edges, k, 0.935f, 0.965f)
         val depth = strips.dz[(k - 1).coerceIn(0, n - 1)]
         val phase = (cameraZ + depth) / DASH_PERIOD
         val on = phase - floor(phase) < DASH_FRACTION
         for (d in 1 until HW_LANE_COUNT) {
             val a = -1f + HW_LANE_SPACING * d
-            if (depth > DASH_FADE_DISTANCE) quad(p.farLines, k, a - 0.015f, a + 0.015f)
+            if (depth > DASH_FADE_DISTANCE) quad(p.farLines, k, a - 0.012f, a + 0.012f)
             else {
-                if (on) quad(p.dashes, k, a - 0.02f, a + 0.02f)
-                if (dashBlur > 0f) quad(p.blurred, k, a - 0.02f, a + 0.02f)
+                if (on) quad(p.dashes, k, a - 0.017f, a + 0.017f)
+                if (dashBlur > 0f) quad(p.blurred, k, a - 0.017f, a + 0.017f)
             }
         }
     }
-    drawPath(p.edges, Color.White.copy(alpha = 0.85f))
-    drawPath(p.farLines, city.roadLineColor.copy(alpha = 0.35f))
-    if (dashBlur > 0f) drawPath(p.blurred, city.roadLineColor.copy(alpha = 0.9f * DASH_FRACTION * dashBlur))
-    drawPath(p.dashes, city.roadLineColor.copy(alpha = 0.9f * (1f - dashBlur)))
+    drawPath(p.edges, Color.White.copy(alpha = 0.9f))
+    drawPath(p.farLines, Color.White.copy(alpha = 0.28f))
+    if (dashBlur > 0f) drawPath(p.blurred, Color.White.copy(alpha = 0.85f * DASH_FRACTION * dashBlur))
+    drawPath(p.dashes, Color.White.copy(alpha = 0.85f * (1f - dashBlur)))
 }
 
 /** Draws a rear-view sprite bottom-anchored at [bottomY]; the height follows the image's own aspect. */

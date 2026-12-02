@@ -96,6 +96,12 @@ fun curveAt(z: Float): Float {
  */
 const val HW_BEND_MAX_SLOPE = 1.0f
 
+/**
+ * How much that sideways run may change from one strip to the next (per pixel climbed), so an S-bend far
+ * away turns smoothly instead of folding into a sharp V at the horizon.
+ */
+const val HW_BEND_MAX_TURN = 0.2f
+
 class RoadStrips(val capacity: Int = 200) {
     var count = 0
         private set
@@ -136,6 +142,8 @@ class RoadStrips(val capacity: Int = 200) {
         var bendAtBottom = 0f
         var rawPrev = 0f
         val maxStep = HW_BEND_MAX_SLOPE * rowHeight
+        val maxTurn = HW_BEND_MAX_TURN * rowHeight
+        var stepPrev = 0f
         var y = bottomY
         while (n < capacity && y - rowHeight > horizonY + 1f) {
             val t = ((y - rowHeight / 2f) - horizonY) / roadHeight
@@ -155,7 +163,14 @@ class RoadStrips(val capacity: Int = 200) {
             val bend = xOff * hw0 * t
             if (n == 0) bendAtBottom = bend
             val raw = screenWidth / 2f + bend - bendAtBottom
-            centerX[n] = if (n == 0) raw else centerX[n - 1] + maxStep * tanh((raw - rawPrev) / maxStep)
+            if (n == 0) {
+                centerX[n] = raw
+            } else {
+                val target = maxStep * tanh((raw - rawPrev) / maxStep)
+                val step = if (n == 1) target else stepPrev + (target - stepPrev).coerceIn(-maxTurn, maxTurn)
+                centerX[n] = centerX[n - 1] + step
+                stepPrev = step
+            }
             rawPrev = raw
             dz[n] = d
             band[n] = floor((cameraZ + d) / stripeLength).toInt() and 1

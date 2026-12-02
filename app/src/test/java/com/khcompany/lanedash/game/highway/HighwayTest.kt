@@ -69,6 +69,10 @@ class HighwayRoadTest {
             val s = strips(cameraZ = z)
             for (i in 1 until s.count) {
                 assertTrue("z=$z strip $i", abs(s.centerX[i] - s.centerX[i - 1]) <= HW_BEND_MAX_SLOPE * 12f + 1e-3f)
+                if (i >= 2) {
+                    val turn = (s.centerX[i] - s.centerX[i - 1]) - (s.centerX[i - 1] - s.centerX[i - 2])
+                    assertTrue("no sharp fold at z=$z strip $i", abs(turn) <= HW_BEND_MAX_TURN * 12f + 1e-3f)
+                }
             }
             z += 5f
         }

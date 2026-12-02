@@ -11,10 +11,13 @@ const HW_STRIPE_LENGTH = 3;
 const HW_DASH_PERIOD = 4;
 const HW_DASH_FRACTION = 0.33;
 const HW_DASH_FADE_DISTANCE = 20;
-// Clean casual look: soft grass, coral/cream curbs, solid white edge lines (mirrors HighwayScreen.kt).
+// Clean casual look: soft grass, slate asphalt, concrete curbs and pale sidewalks, white lines (mirrors HighwayScreen.kt).
 const HW_SMOOTH_GRASS = '#5DB86A';
-const HW_SMOOTH_CURB_A = '#EF7B6B';
-const HW_SMOOTH_CURB_B = '#F6F1E7';
+const HW_ASPHALT = '#4A505D';
+const HW_CURB_COLOR = '#CFCBC3';
+const HW_SIDEWALK_COLOR = '#E4DFD5';
+/** Outer edge of the curb, in road half-widths (the sidewalk runs from here to HW_SIDEWALK_OUTER). */
+const HW_CURB_OUTER = 1.06;
 /** Scale applied to the road layer so its vibration never exposes an empty edge. */
 const HW_SHAKE_ZOOM = 1.02;
 const HW_MAX_LEAN_DEGREES = 4;
@@ -41,20 +44,26 @@ function mixHex(a, b, t) {
 }
 
 const HW_ROADSIDE_SPACING = 5;
-/** Lateral position (road half-widths) of lamp posts and bushes, just outside the rumble strip. */
-const HW_LAMP_LATERAL = 1.34;
-const HW_BUSH_LATERAL = 1.62;
+/** Lateral positions (road half-widths): lamps stand on the sidewalk, trees on the grass beyond it. */
+const HW_LAMP_LATERAL = 1.17;
+/** A pair of lamps stands at every this-many roadside slots. */
+const HW_LAMP_EVERY = 4;
+const HW_TREE_LATERAL = 1.52;
+const HW_SIDEWALK_OUTER = 1.25;
+const HW_POLE_COLOR = '#566072';
+const HW_LAMP_LIGHT = '#FFF4D6';
+const HW_TREE_DARK = '#2E7D46';
+const HW_TREE_MID = '#3FA35A';
+const HW_TREE_LIGHT = '#7ACB7E';
+const HW_TRUNK_COLOR = '#6B5A4C';
 
 /**
- * Lamp posts on one side and bushes on the other, alternating, scrolling past at the road's own
- * pace — nothing tells you how fast you are going like objects whizzing by at the edge. Drawn
- * before the road haze so far ones fade into it.
+ * A tidy boulevard: slim lamps in pairs on both sidewalks, round two-tone trees on the grass, all
+ * scrolling past at the road's own pace. Drawn far to near so near ones overlap far ones, and faded
+ * toward the haze with distance.
  */
 function drawHighwayRoadside(ctx, w, h, cameraZ, horizonY, rowH, city) {
   const roadH = h - horizonY;
-  const posts = new Path2D();
-  const lamps = new Path2D();
-  const bushes = new Path2D();
   const firstIndex = Math.floor(cameraZ / HW_ROADSIDE_SPACING) + 1;
   const slots = Math.floor(HW_DRAW_DISTANCE / HW_ROADSIDE_SPACING) + 1;
   for (let n = slots; n >= 0; n--) { // far to near
@@ -65,31 +74,73 @@ function drawHighwayRoadside(ctx, w, h, cameraZ, horizonY, rowH, city) {
     const y = horizonY + roadH * t;
     const hw = roadHalfWidth(t, w);
     const cx = hwStrips.centerXAt(y, h, rowH);
-    const lampSide = index % 2 === 0 ? -1 : 1;
+    const objScale = 0.35 + 0.65 * t; // objects shrink with distance faster than the wide far road
+    const fog = (1 - t) * 0.3;
+    ctx.globalAlpha = fadeForDz(dz);
 
-    const postW = Math.max(1, hw * 0.035);
-    // Posts and bushes shrink with distance faster than the (wide) far road does.
-    const objScale = 0.35 + 0.65 * t;
-    const postH = hw * 1.5 * objScale;
-    const lampX = cx + lampSide * HW_LAMP_LATERAL * hw;
-    posts.rect(lampX - postW / 2, y - postH, postW, postH);
-    // The arm reaches over the road, with the light at its tip.
-    const armEndX = lampX - lampSide * hw * 0.26;
-    posts.rect(Math.min(lampX, armEndX), y - postH, Math.abs(armEndX - lampX), postW);
-    const lampW = hw * 0.11 * objScale;
-    lamps.rect(armEndX - lampW / 2, y - postH + postW, lampW, postW * 1.2);
+    // Trees on both sides, every slot, a little in and out so the row does not look stamped.
+    const r = hw * 0.3 * objScale;
+    const shadow = 'rgba(20,60,30,0.2)';
+    const dark = mixHex(HW_TREE_DARK, city.haze, fog), mid = mixHex(HW_TREE_MID, city.haze, fog);
+    const light = mixHex(HW_TREE_LIGHT, city.haze, fog), trunk = mixHex(HW_TRUNK_COLOR, city.haze, fog);
+    for (const side of [-1, 1]) {
+      const lateral = HW_TREE_LATERAL + ((index + (side > 0 ? 1 : 0)) % 2) * 0.38;
+      const tx = cx + side * lateral * hw;
+      const size = r * (((index * 7 + (side > 0 ? 3 : 0)) % 5) * 0.06 + 0.88);
+      ctx.fillStyle = shadow;
+      ctx.beginPath(); ctx.ellipse(tx, y, size * 1.15, size * 0.3, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = trunk;
+      ctx.beginPath(); ctx.moveTo(tx - size * 0.13, y); ctx.lineTo(tx - size * 0.07, y - size * 1.3);
+      ctx.lineTo(tx + size * 0.07, y - size * 1.3); ctx.lineTo(tx + size * 0.13, y); ctx.closePath(); ctx.fill();
+      const cy = y - size * 1.75;
+      ctx.fillStyle = dark; // the crown: three overlapping puffs, lit from the upper left
+      ctx.beginPath();
+      ctx.arc(tx - size * 0.42, cy + size * 0.18, size * 0.62, 0, Math.PI * 2);
+      ctx.arc(tx + size * 0.42, cy + size * 0.18, size * 0.62, 0, Math.PI * 2);
+      ctx.arc(tx, cy - size * 0.22, size * 0.72, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = mid;
+      ctx.beginPath();
+      ctx.arc(tx - size * 0.36, cy + size * 0.08, size * 0.48, 0, Math.PI * 2);
+      ctx.arc(tx - size * 0.04, cy - size * 0.3, size * 0.56, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = light;
+      ctx.beginPath(); ctx.ellipse(tx - size * 0.22, cy - size * 0.5, size * 0.26, size * 0.17, -0.5, 0, Math.PI * 2); ctx.fill();
+    }
 
-    const bushR = hw * 0.16 * objScale;
-    const bushX = cx - lampSide * HW_BUSH_LATERAL * hw;
-    bushes.moveTo(bushX + bushR * 1.3, y - bushR * 0.75);
-    bushes.ellipse(bushX, y - bushR * 0.75, bushR * 1.3, bushR * 0.75, 0, 0, Math.PI * 2);
+    // Lamps: a pair every HW_LAMP_EVERY slots (sparse, so they mark the pace without crowding), curving over the road.
+    if (index % HW_LAMP_EVERY === 0) {
+      const poleH = hw * 1.6 * objScale;
+      const base = Math.max(1.5, hw * 0.06 * objScale), top = base * 0.6;
+      const pole = mixHex(HW_POLE_COLOR, city.haze, fog);
+      for (const side of [-1, 1]) {
+        const px = cx + side * HW_LAMP_LATERAL * hw;
+        const reach = -side * hw * 0.3 * objScale;
+        const topY = y - poleH;
+        ctx.fillStyle = shadow;
+        ctx.beginPath(); ctx.ellipse(px, y, base * 2.2, base * 0.7, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = pole;
+        ctx.beginPath(); // tapered pole that bends into the arm
+        ctx.moveTo(px - base / 2, y);
+        ctx.lineTo(px - top / 2, topY + poleH * 0.1);
+        ctx.quadraticCurveTo(px - top / 2, topY - top / 2, px + reach, topY - top / 2);
+        ctx.lineTo(px + reach, topY + top / 2);
+        ctx.quadraticCurveTo(px + top / 2, topY + top / 2, px + top / 2, topY + poleH * 0.1);
+        ctx.lineTo(px + base / 2, y);
+        ctx.closePath(); ctx.fill();
+        // Slim LED head with a soft glow beneath it.
+        const headW = hw * 0.15 * objScale, headH = Math.max(2, top * 1.5);
+        const hx = px + reach - (side < 0 ? headW * 0.85 : headW * 0.15);
+        ctx.fillStyle = 'rgba(255,236,180,0.22)';
+        ctx.beginPath(); ctx.ellipse(hx + headW / 2, topY + headH * 2, headW * 0.9, headH * 2.4, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = pole;
+        ctx.beginPath(); ctx.roundRect(hx, topY - headH * 0.2, headW, headH, headH / 2); ctx.fill();
+        ctx.fillStyle = HW_LAMP_LIGHT;
+        ctx.fillRect(hx + headW * 0.12, topY + headH * 0.55, headW * 0.76, Math.max(1, headH * 0.3));
+      }
+    }
   }
-  ctx.fillStyle = mixHex('#1F5E27', city.haze, 0.2);
-  ctx.fill(bushes);
-  ctx.fillStyle = mixHex('#3A3F4B', city.haze, 0.15);
-  ctx.fill(posts);
-  ctx.fillStyle = '#FFE9A8';
-  ctx.fill(lamps);
+  ctx.globalAlpha = 1;
 }
 
 const HW_SPEED_LINE_COUNT = 14;
@@ -235,51 +286,79 @@ function drawSmoothRoad(ctx, w, h, horizonY, roadH, engine, city, bandBlur, dash
   ctx.fillStyle = `rgba(255,255,255,${(0.05 * faint).toFixed(3)})`;
   ctx.fill(mow);
 
-  // Curb: soft coral and cream blocks just outside the road edge.
-  const curbA = new Path2D(), curbB = new Path2D();
+  // Sidewalk: pale pavers between the curb and the grass. The joints pass by with the road, which
+  // keeps the sense of speed now that the curb is plain concrete.
+  const walk = new Path2D(), walkEdge = new Path2D(), joints = new Path2D();
   for (let k = 0; k < m - 1; k++) {
-    const p = bandOf(k) ? curbA : curbB;
-    quad(p, k, -1.12, -1); quad(p, k, 1, 1.12);
+    quad(walk, k, -HW_SIDEWALK_OUTER, -HW_CURB_OUTER); quad(walk, k, HW_CURB_OUTER, HW_SIDEWALK_OUTER);
+    quad(walkEdge, k, -HW_SIDEWALK_OUTER - 0.02, -HW_SIDEWALK_OUTER); quad(walkEdge, k, HW_SIDEWALK_OUTER, HW_SIDEWALK_OUTER + 0.02);
+    if (bandOf(k) !== bandOf(k + 1)) {
+      const y = ys[k + 1], jh = Math.max(0.7, (ys[k] - ys[k + 1]) * 0.18);
+      for (const side of [-1, 1]) {
+        const x0 = cx[k + 1] + side * HW_CURB_OUTER * hw[k + 1], x1 = cx[k + 1] + side * HW_SIDEWALK_OUTER * hw[k + 1];
+        joints.rect(Math.min(x0, x1), y - jh / 2, Math.abs(x1 - x0), jh);
+      }
+    }
   }
-  ctx.fillStyle = mixHex(HW_SMOOTH_CURB_A, HW_SMOOTH_CURB_B, bandBlur); ctx.fill(curbA);
-  ctx.fillStyle = mixHex(HW_SMOOTH_CURB_B, HW_SMOOTH_CURB_A, bandBlur); ctx.fill(curbB);
+  const wg = ctx.createLinearGradient(0, horizonY, 0, h);
+  wg.addColorStop(0, mixHex(HW_SIDEWALK_COLOR, city.haze, 0.35));
+  wg.addColorStop(1, HW_SIDEWALK_COLOR);
+  ctx.fillStyle = wg; ctx.fill(walk);
+  ctx.fillStyle = `rgba(120,110,95,${(0.22 * faint).toFixed(3)})`; ctx.fill(joints);
+  ctx.fillStyle = mixHex('#B3AB9C', city.haze, 0.2); ctx.fill(walkEdge);
 
-  // Asphalt: one shape, a little lighter toward the horizon, with faint bands.
+  // Curb: plain concrete with a lit top edge and a thin shadow where it meets the road.
+  const curb = new Path2D(), curbTop = new Path2D(), gutter = new Path2D();
+  for (let k = 0; k < m - 1; k++) {
+    quad(curb, k, -HW_CURB_OUTER, -1); quad(curb, k, 1, HW_CURB_OUTER);
+    quad(curbTop, k, -HW_CURB_OUTER, -HW_CURB_OUTER + 0.02); quad(curbTop, k, HW_CURB_OUTER - 0.02, HW_CURB_OUTER);
+    quad(gutter, k, -1.012, -1); quad(gutter, k, 1, 1.012);
+  }
+  ctx.fillStyle = mixHex(HW_CURB_COLOR, city.haze, 0.15); ctx.fill(curb);
+  ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.fill(curbTop);
+  ctx.fillStyle = 'rgba(20,22,30,0.35)'; ctx.fill(gutter);
+
+  // Asphalt: one cool slate shape for every city, lighter into the haze, darker toward its edges.
   const road = new Path2D();
   road.moveTo(cx[0] - hw[0], ys[0]);
   for (let k = 1; k < m; k++) road.lineTo(cx[k] - hw[k], ys[k]);
   for (let k = m - 1; k >= 0; k--) road.lineTo(cx[k] + hw[k], ys[k]);
   road.closePath();
+  const asphalt = mixHexToHex(HW_ASPHALT, city.haze, 0.08);
   const rg = ctx.createLinearGradient(0, horizonY, 0, h);
-  rg.addColorStop(0, mixHex(city.roadColor, city.haze, 0.35));
-  rg.addColorStop(1, mixHex(city.roadColor, '#FFFFFF', 0.06));
+  rg.addColorStop(0, mixHex(asphalt, city.haze, 0.4));
+  rg.addColorStop(0.5, mixHex(asphalt, '#FFFFFF', 0.02));
+  rg.addColorStop(1, mixHex(asphalt, '#22252D', 0.3));
   ctx.fillStyle = rg;
   ctx.fill(road);
-  const sheen = new Path2D();
-  for (let k = 0; k < m - 1; k++) if (bandOf(k)) quad(sheen, k, -1, 1);
-  ctx.fillStyle = `rgba(255,255,255,${(0.035 * faint).toFixed(3)})`;
-  ctx.fill(sheen);
+  const shoulders = new Path2D(), sheen = new Path2D();
+  for (let k = 0; k < m - 1; k++) {
+    quad(shoulders, k, -1, -0.8); quad(shoulders, k, 0.8, 1);
+    if (bandOf(k)) quad(sheen, k, -1, 1);
+  }
+  ctx.fillStyle = 'rgba(15,18,26,0.12)'; ctx.fill(shoulders);
+  ctx.fillStyle = `rgba(255,255,255,${(0.02 * faint).toFixed(3)})`; ctx.fill(sheen);
 
-  // Solid white edge lines and lane dashes, all as continuous quads.
+  // Solid white edge lines and white lane dashes, all as continuous quads.
   const edges = new Path2D(), dashes = new Path2D(), farLines = new Path2D(), blurred = new Path2D();
   for (let k = 0; k < m - 1; k++) {
-    quad(edges, k, -0.97, -0.94); quad(edges, k, 0.94, 0.97);
+    quad(edges, k, -0.965, -0.935); quad(edges, k, 0.935, 0.965);
     const depth = hwStrips.dz[Math.min(n - 1, Math.max(0, k - 1))];
     const phase = (engine.z + depth) / HW_DASH_PERIOD;
     const on = phase - Math.floor(phase) < HW_DASH_FRACTION;
     for (let d = 1; d < HW_LANE_COUNT; d++) {
       const a = -1 + HW_LANE_SPACING * d;
-      if (depth > HW_DASH_FADE_DISTANCE) quad(farLines, k, a - 0.015, a + 0.015);
+      if (depth > HW_DASH_FADE_DISTANCE) quad(farLines, k, a - 0.012, a + 0.012);
       else {
-        if (on) quad(dashes, k, a - 0.02, a + 0.02);
-        if (dashBlur > 0) quad(blurred, k, a - 0.02, a + 0.02);
+        if (on) quad(dashes, k, a - 0.017, a + 0.017);
+        if (dashBlur > 0) quad(blurred, k, a - 0.017, a + 0.017);
       }
     }
   }
-  ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.fill(edges);
-  ctx.fillStyle = hexA(city.roadLineColor, 0.35); ctx.fill(farLines);
-  if (dashBlur > 0) { ctx.fillStyle = hexA(city.roadLineColor, 0.9 * HW_DASH_FRACTION * dashBlur); ctx.fill(blurred); }
-  ctx.fillStyle = hexA(city.roadLineColor, 0.9 * (1 - dashBlur)); ctx.fill(dashes);
+  ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.fill(edges);
+  ctx.fillStyle = 'rgba(255,255,255,0.28)'; ctx.fill(farLines);
+  if (dashBlur > 0) { ctx.fillStyle = `rgba(255,255,255,${(0.85 * HW_DASH_FRACTION * dashBlur).toFixed(3)})`; ctx.fill(blurred); }
+  ctx.fillStyle = `rgba(255,255,255,${(0.85 * (1 - dashBlur)).toFixed(3)})`; ctx.fill(dashes);
 }
 
 /** Everything after the road surface and roadside: haze, pickups, traffic, the player, effects. */

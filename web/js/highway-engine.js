@@ -77,6 +77,9 @@ function curveAt(z) {
  * the steps are eased toward this slope instead (gentle steps are left as they are).
  */
 const HW_BEND_MAX_SLOPE = 1.0;
+/** How much that sideways run may change from one strip to the next (per pixel climbed), so an S-bend far
+ * away turns smoothly instead of folding into a sharp V at the horizon. */
+const HW_BEND_MAX_TURN = 0.2;
 
 class RoadStrips {
   constructor(capacity = 200) {
@@ -106,6 +109,8 @@ class RoadStrips {
     let bendAtBottom = 0;
     let rawPrev = 0;
     const maxStep = HW_BEND_MAX_SLOPE * rowHeight;
+    const maxTurn = HW_BEND_MAX_TURN * rowHeight;
+    let stepPrev = 0;
     let y = bottomY;
     while (n < this.capacity && y - rowHeight > horizonY + 1) {
       const t = ((y - rowHeight / 2) - horizonY) / roadHeight;
@@ -125,7 +130,13 @@ class RoadStrips {
       const bend = xOff * hw0 * t;
       if (n === 0) bendAtBottom = bend;
       const raw = screenWidth / 2 + bend - bendAtBottom;
-      this.centerX[n] = n === 0 ? raw : this.centerX[n - 1] + maxStep * Math.tanh((raw - rawPrev) / maxStep);
+      if (n === 0) this.centerX[n] = raw;
+      else {
+        const target = maxStep * Math.tanh((raw - rawPrev) / maxStep);
+        const step = n === 1 ? target : stepPrev + Math.min(maxTurn, Math.max(-maxTurn, target - stepPrev));
+        this.centerX[n] = this.centerX[n - 1] + step;
+        stepPrev = step;
+      }
       rawPrev = raw;
       this.dz[n] = d;
       this.band[n] = Math.floor((cameraZ + d) / stripeLength) & 1;
