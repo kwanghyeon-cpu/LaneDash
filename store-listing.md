@@ -89,6 +89,28 @@ Crashed just short of a record? Watch an ad and keep going from where you were.
 (Length: 1248 characters)
 
 ---
+## 릴리스 노트 — 3.2.1 (versionCode 28)
+
+Play Console의 "이 버전의 새로운 기능" 칸에 그대로 붙여 넣으세요 (언어별 500자 이내: 한국어 112자, 영어 206자).
+
+<ko-KR>
+더 세련된 도로로 다듬었어요!
+• 차분한 회색 아스팔트와 깔끔한 흰 차선
+• 콘크리트 연석과 보도블록 인도
+• 길가에 둥근 가로수와 날렵한 가로등
+• 커브 끝에서 도로가 찌그러져 보이던 문제를 고쳤어요
+</ko-KR>
+
+<en-US>
+A more polished road!
+• Calm slate asphalt with clean white lane lines
+• Concrete curbs and paved sidewalks
+• Round trees and sleek street lamps along the road
+• Fixed the far end of curves looking squashed
+</en-US>
+
+---
+
 ## 릴리스 노트 — 3.2.0 (versionCode 27)
 
 Play Console의 "이 버전의 새로운 기능" 칸에 그대로 붙여 넣으세요 (언어별 500자 이내: 한국어 132자, 영어 240자).
