@@ -55,6 +55,16 @@ html, body {
   background-size: cover;
   background-position: center 20%;
 }
+/* Smooth-art trial (?art=smooth, set by main.js). */
+#screen-home.smooth-art {
+  background-image:
+    linear-gradient(rgba(0,0,0,0.35) 0%, rgba(0,0,0,0.05) 32%, rgba(0,0,0,0.05) 55%, rgba(0,0,0,0.10) 78%, rgba(0,0,0,0.20) 100%),
+    url('assets/smooth/ui/home_portrait.png?v=1');
+  background-position: center bottom; /* keep the car; the picture has spare sky on top */
+}
+/* The picture leaves the road at 70-80% height clear for the button. */
+#screen-home.smooth-art .home-content { padding-bottom: 56%; }
+#screen-home.smooth-art #btn-play { margin-top: auto; }
 .home-content {
   height: 100%;
   display: flex;

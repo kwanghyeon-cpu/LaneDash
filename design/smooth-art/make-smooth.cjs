@@ -43,7 +43,10 @@ for (const f of files) {
 function title(id, src) {
   fs.mkdirSync(path.join(OUT, 'ui'), { recursive: true });
   const out = path.join(OUT, 'ui', `${id}.png`);
-  magick(src, '-resize', '1080x2160^', '-gravity', 'center', '-extent', '1080x2160', '-strip', '-define', 'png:compression-level=9', out);
+  // Watermark on the road at bottom-right: cover it with plain road from just to its left.
+  const [x, y, w, h] = [1365, 2580, 120, 120];
+  const cover = ['(', '+clone', '-crop', `${w}x${h}+${x - w - 20}+${y}`, ')', '-geometry', `+${x}+${y}`, '-composite'];
+  magick(src, ...cover, '-resize', '1080x2160^', '-gravity', 'center', '-extent', '1080x2160', '-strip', '-define', 'png:compression-level=9', out);
   console.log(`title ${id}: 1080x2160, ${(fs.statSync(out).size / 1e6).toFixed(2)}MB (check the bottom-right corner for a watermark)`);
 }
 

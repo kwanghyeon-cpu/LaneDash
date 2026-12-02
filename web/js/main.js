@@ -537,6 +537,7 @@ window.addEventListener('keydown', (e) => {
 });
 
 // ---------- Boot ----------
+if (HW_ART_STYLE === 'smooth') document.getElementById('screen-home').classList.add('smooth-art');
 applyI18n();
 hydrateIcons();
 refreshHomeBest();
