@@ -9,7 +9,7 @@ const LANG = (() => {
 
 const STRINGS = {
   en: {
-    home_tagline: 'A retro lane runner through the city',
+    home_tagline: 'Dash through the city, one lane at a time',
     city_select_title: 'Choose a city',
     city_select_next: 'Next: choose a car',
     city_seoul: 'Seoul', city_tokyo: 'Tokyo', city_newyork: 'New York', city_paris: 'Paris',
@@ -26,7 +26,7 @@ const STRINGS = {
     rank_submitting: 'Submitting…', rank_points_to_top10: '{0} more points to the TOP 10!',
     leaderboard: 'Leaderboard', share: 'Share', share_copied: 'Copied!',
     share_text: '🚗💨 Lane Dash — {1} points in {0}! (My best: {2})\nPlay in your browser → {3}\nGoogle Play → {4}',
-    hud_shield: 'Shield {0}s', hud_magnet: 'Magnet {0}s', hud_level_up: 'LEVEL UP!  Faster now',
+    hud_shield: 'Shield {0}s', hud_magnet: 'Magnet {0}s', hud_level_up: 'LEVEL {0}  ·  Faster!',
     leaderboard_subtitle: 'Worldwide ranking', leaderboard_loading: 'Loading…',
     leaderboard_failed: "Couldn't load the leaderboard.\nPlease check your connection.",
     leaderboard_empty: 'No scores yet.\nBe the first on the board!',
@@ -36,7 +36,7 @@ const STRINGS = {
     related_title: 'More games to try', related_try: 'Try {0} too',
   },
   ko: {
-    home_tagline: '도시를 달리는 레트로 차선 러너',
+    home_tagline: '한 차선씩, 도시를 질주하세요',
     city_select_title: '도시 선택',
     city_select_next: '다음: 자동차 선택',
     city_seoul: '서울', city_tokyo: '도쿄', city_newyork: '뉴욕', city_paris: '파리',
@@ -53,7 +53,7 @@ const STRINGS = {
     rank_submitting: '등록 중...', rank_points_to_top10: 'TOP 10까지 {0}점!',
     leaderboard: '순위표', share: '공유하기', share_copied: '복사됨!',
     share_text: '🚗💨 Lane Dash — {0}에서 {1}점! (내 최고 {2}점)\n웹에서 바로 플레이 → {3}\nGoogle Play → {4}',
-    hud_shield: '방어막 {0}초', hud_magnet: '자석 {0}초', hud_level_up: 'LEVEL UP!  더 빨라져요',
+    hud_shield: '방어막 {0}초', hud_magnet: '자석 {0}초', hud_level_up: 'LEVEL {0}  ·  더 빨라져요!',
     leaderboard_subtitle: '전체 순위', leaderboard_loading: '불러오는 중...',
     leaderboard_failed: '순위표를 불러오지 못했어요.\n네트워크 연결을 확인해주세요.',
     leaderboard_empty: '아직 기록이 없어요.\n첫 번째 기록을 남겨보세요!',

@@ -2,7 +2,7 @@
     <string name="app_name">Lane Dash</string>
 
     <!-- English is the default; Korean lives in values-ko. Keep both files in step (and web/js/i18n.js). -->
-    <string name="home_tagline">A retro lane runner through the city</string>
+    <string name="home_tagline">Dash through the city, one lane at a time</string>
 
     <string name="city_select_title">Choose a city</string>
     <string name="city_select_next">Next: choose a car</string>
@@ -38,7 +38,7 @@
     <string name="pause">Pause</string>
     <string name="hud_shield">Shield %1$ds</string>
     <string name="hud_magnet">Magnet %1$ds</string>
-    <string name="hud_level_up">LEVEL UP!  Faster now</string>
+    <string name="hud_level_up">LEVEL %1$d  ·  Faster!</string>
     <string name="hud_hint">Tap the buttons to move one lane</string>
 
     <string name="rank_points_to_top10">%1$d more points to the TOP 10!</string>

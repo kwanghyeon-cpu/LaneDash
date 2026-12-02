@@ -1,5 +1,5 @@
 <resources>
-    <string name="home_tagline">도시를 달리는 레트로 차선 러너</string>
+    <string name="home_tagline">한 차선씩, 도시를 질주하세요</string>
 
     <string name="city_select_title">도시 선택</string>
     <string name="city_select_next">다음: 자동차 선택</string>
@@ -35,7 +35,7 @@
     <string name="pause">일시정지</string>
     <string name="hud_shield">방어막 %1$d초</string>
     <string name="hud_magnet">자석 %1$d초</string>
-    <string name="hud_level_up">LEVEL UP!  더 빨라져요</string>
+    <string name="hud_level_up">LEVEL %1$d  ·  더 빨라져요!</string>
     <string name="hud_hint">버튼을 눌러 한 차선씩 옮겨요</string>
 
     <string name="rank_points_to_top10">TOP 10까지 %1$d점!</string>

@@ -194,7 +194,7 @@ const shots = {
     const c = shotCanvas(), ctx = c.getContext('2d');
     const e = run({ seed: 9, seconds: 20, lane: 2, gate: [4.2, 1], fuel: 66 });
     e.elapsedSeconds = 150; e.speed = 40; // late game: fast, with a wall of obstacles and one open lane
-    play(ctx, e, 'seoul', 'sports_car', { toast: { text: t('hud_level_up'), color: '#FFC93C' } });
+    play(ctx, e, 'seoul', 'sports_car', { toast: { text: t('hud_level_up', 7), color: '#FFC93C' } });
     band(ctx, ...cap('gate'));
     return c;
   },

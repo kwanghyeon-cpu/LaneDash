@@ -11,15 +11,7 @@ const HW_STRIPE_LENGTH = 3;
 const HW_DASH_PERIOD = 4;
 const HW_DASH_FRACTION = 0.33;
 const HW_DASH_FADE_DISTANCE = 20;
-const HW_GRASS = '#2E7D32';
-const HW_GRASS_DARK = '#276B2A';
-const HW_RUMBLE_RED = '#C4343A';
-const HW_RUMBLE_WHITE = '#D8D8D8';
-/**
- * Art style trial: 'pixel' (retro, default) or 'smooth' (clean casual illustration), picked with ?art=smooth.
- * Smooth mode draws the road as continuous shapes and loads sprites from assets/smooth/ when present.
- */
-let HW_ART_STYLE = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('art') === 'smooth') ? 'smooth' : 'pixel';
+// Clean casual look: soft grass, coral/cream curbs, solid white edge lines (mirrors HighwayScreen.kt).
 const HW_SMOOTH_GRASS = '#5DB86A';
 const HW_SMOOTH_CURB_A = '#EF7B6B';
 const HW_SMOOTH_CURB_B = '#F6F1E7';
@@ -196,80 +188,17 @@ function drawHighwayFrame(ctx, w, h, engine, city, car, images) {
     ctx.fillRect(0, 0, w, horizonY);
   }
 
-  // Stripes, rumble strips and dashes blend toward their average color when they would flicker.
+  // Stripes, curbs and dashes blend toward their average color when they would flicker.
   const bandBlur = patternBlur(engine.speed, HW_STRIPE_LENGTH * 2) * 0.5;
   const dashBlur = patternBlur(engine.speed, HW_DASH_PERIOD);
-  const grassLight = mixHexToHex(HW_GRASS, city.haze, 0.2);
-  const grassDark = mixHexToHex(HW_GRASS_DARK, city.haze, 0.2);
-  ctx.fillStyle = mixHex(grassLight, grassDark, bandBlur);
-  ctx.fillRect(0, horizonY, w, roadH);
-
-  if (HW_ART_STYLE === 'smooth') drawSmoothRoad(ctx, w, h, horizonY, roadH, engine, city, bandBlur, dashBlur);
-  else drawPixelRoad(ctx, w, horizonY, roadH, engine, city, bandBlur, dashBlur, grassLight, grassDark);
+  drawSmoothRoad(ctx, w, h, horizonY, roadH, engine, city, bandBlur, dashBlur);
 
   drawHighwayRoadside(ctx, w, h, engine.z, horizonY, rowH, city);
   drawHighwayFrameRest(ctx, w, h, horizonY, roadH, rowH, speedRatio, fancy, engine, city, car, images);
 }
 
-/** The original retro look: every screen row is a flat strip, so edges step like 16-bit racers. */
-function drawPixelRoad(ctx, w, horizonY, roadH, engine, city, bandBlur, dashBlur, grassLight, grassDark) {
-  const darkGrass = new Path2D();
-  const roadLight = new Path2D();
-  const roadDark = new Path2D();
-  const rumbleRed = new Path2D();
-  const rumbleWhite = new Path2D();
-  const laneMarks = new Path2D();
-  const laneMarksFar = new Path2D();
-  const laneMarksBlurred = new Path2D();
-  for (let i = 0; i < hwStrips.count; i++) {
-    const top = hwStrips.yTop[i];
-    const height = hwStrips.yBottom[i] + 0.5 - top;
-    const cx = hwStrips.centerX[i];
-    const hw = hwStrips.halfWidth[i];
-    const odd = hwStrips.band[i] === 1;
-    if (odd) darkGrass.rect(0, top, w, height);
-    const rumble = hw * 0.14;
-    const rumblePath = odd ? rumbleWhite : rumbleRed;
-    rumblePath.rect(cx - hw - rumble, top, rumble, height);
-    rumblePath.rect(cx + hw, top, rumble, height);
-    (odd ? roadDark : roadLight).rect(cx - hw, top, hw * 2, height);
-    const depth = hwStrips.dz[i];
-    const dashPhase = (engine.z + depth) / HW_DASH_PERIOD;
-    const far = depth > HW_DASH_FADE_DISTANCE;
-    const half = hw * 0.02;
-    const dashOn = dashPhase - Math.floor(dashPhase) < HW_DASH_FRACTION;
-    for (let divider = 1; divider < HW_LANE_COUNT; divider++) {
-      const x = cx + (-1 + HW_LANE_SPACING * divider) * hw - half;
-      if (far) laneMarksFar.rect(x, top, half * 2, height);
-      else {
-        if (dashOn) laneMarks.rect(x, top, half * 2, height);
-        if (dashBlur > 0) laneMarksBlurred.rect(x, top, half * 2, height);
-      }
-    }
-  }
-  ctx.fillStyle = mixHex(grassDark, grassLight, bandBlur);
-  ctx.fill(darkGrass);
-  ctx.fillStyle = mixHex(HW_RUMBLE_RED, HW_RUMBLE_WHITE, bandBlur);
-  ctx.fill(rumbleRed);
-  ctx.fillStyle = mixHex(HW_RUMBLE_WHITE, HW_RUMBLE_RED, bandBlur);
-  ctx.fill(rumbleWhite);
-  ctx.fillStyle = mixHex(city.roadColor, '#FFFFFF', 0.10 - 0.05 * bandBlur);
-  ctx.fill(roadLight);
-  ctx.fillStyle = mixHex(city.roadColor, '#FFFFFF', 0.05 + 0.05 * bandBlur);
-  ctx.fill(roadDark);
-  ctx.fillStyle = hexA(city.roadLineColor, 0.4);
-  ctx.fill(laneMarksFar);
-  // Blurred dashes become a steady line as bright as the dashes are on average.
-  if (dashBlur > 0) {
-    ctx.fillStyle = hexA(city.roadLineColor, 0.9 * HW_DASH_FRACTION * dashBlur);
-    ctx.fill(laneMarksBlurred);
-  }
-  ctx.fillStyle = hexA(city.roadLineColor, 0.9 * (1 - dashBlur));
-  ctx.fill(laneMarks);
-}
-
 /**
- * Clean casual look (trial, ?art=smooth): the road is one continuous shape through the strip centers, so its
+ * The road is one continuous shape through the strip centers, so its
  * edges and curves are smooth; grass is a soft gradient and the speed bands are faint.
  */
 function drawSmoothRoad(ctx, w, h, horizonY, roadH, engine, city, bandBlur, dashBlur) {

@@ -42,14 +42,13 @@ private val PillBackground = Color(0xFF120B22).copy(alpha = 0.62f)
 @Composable
 fun HomeScreen(highScore: Int, onPlay: () -> Unit) {
     Box(modifier = Modifier.fillMaxSize()) {
-        // Anchored toward the top (the car sits ~87% down, so it survives the crop even on 16:9
-        // screens) to keep the skyline behind the logo.
+        // Anchored to the bottom so the car (about 90% down) is never cropped; the picture keeps spare sky on top for the logo.
         Image(
             painter = painterResource(R.drawable.home_portrait),
             contentDescription = null,
             modifier = Modifier.fillMaxSize(),
             contentScale = ContentScale.Crop,
-            alignment = BiasAlignment(horizontalBias = 0f, verticalBias = -0.6f),
+            alignment = BiasAlignment(horizontalBias = 0f, verticalBias = 1f),
         )
         // Darkens the sky behind the logo and the road behind the button; the middle of the
         // scene stays bright.
@@ -93,7 +92,7 @@ fun HomeScreen(highScore: Int, onPlay: () -> Unit) {
                     .background(PillBackground, RoundedCornerShape(50))
                     .padding(horizontal = 16.dp, vertical = 6.dp),
             )
-            Spacer(modifier = Modifier.weight(0.52f))
+            Spacer(modifier = Modifier.weight(0.40f))
             if (highScore > 0) {
                 Text(
                     text = "BEST  $highScore",
@@ -121,7 +120,8 @@ fun HomeScreen(highScore: Int, onPlay: () -> Unit) {
                     color = MaterialTheme.colorScheme.onPrimary,
                 )
             }
-            Spacer(modifier = Modifier.weight(0.30f))
+            // The picture keeps the road above the car clear for the button; the car itself sits below it.
+            Spacer(modifier = Modifier.weight(0.42f))
         }
     }
 }

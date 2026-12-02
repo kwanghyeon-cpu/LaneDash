@@ -109,6 +109,14 @@ class HighwayEngine(
     var magnetTimeLeft by mutableFloatStateOf(0f)
         private set
 
+    /** Gap tightness the spawner used last tick (0 easy .. 1 hard, beyond 1 in the late game). */
+    var gapDifficulty = 0f
+        private set
+
+    /** 1 at the start, +1 every [LEVEL_SECONDS]; each level raises the top speed. */
+    var level by mutableIntStateOf(1)
+        private set
+
     /** 0 until [LATE_START_SECONDS], then climbs to 1 over [LATE_RAMP_SECONDS]: how deep into the late game the run is. */
     var late by mutableFloatStateOf(0f)
         private set
@@ -166,6 +174,7 @@ class HighwayEngine(
         nearMissFlash = 0f
         elapsedSeconds = 0f
         late = 0f
+        level = 1
         laneLastSpawn.fill(-10f)
         heading = 0f
         spawnCooldown = 1f
@@ -214,13 +223,17 @@ class HighwayEngine(
 
         // Difficulty (speed, how tight the gaps are) eases from 0 to 1 over RAMP_SECONDS; traffic
         // density ramps up much faster, over DENSITY_RAMP_SECONDS, so the road fills early.
-        val difficulty = (elapsedSeconds / RAMP_SECONDS).coerceIn(0f, 1f)
+        val rampDifficulty = (elapsedSeconds / RAMP_SECONDS).coerceIn(0f, 1f)
         val density = (elapsedSeconds / DENSITY_RAMP_SECONDS).coerceIn(0f, 1f)
         // After the ramp the game keeps tightening: speed, traffic, static obstacles, gates and fuel use.
         late = ((elapsedSeconds - LATE_START_SECONDS) / LATE_RAMP_SECONDS).coerceIn(0f, 1f)
+        // Gaps between obstacles keep tightening through the late game, past the "hard" end of the ramp.
+        val difficulty = rampDifficulty + LATE_GAP_EXTRA * late
+        gapDifficulty = difficulty
 
-        // Speed: auto-accelerates toward a top speed that creeps up with difficulty.
-        val topSpeed = EARLY_TOP_SPEED + (MAX_SPEED - EARLY_TOP_SPEED) * difficulty + LATE_SPEED_BONUS * late
+        // Speed: auto-accelerates toward the current level's top speed, so each level is a felt jump.
+        level = levelAt(elapsedSeconds)
+        val topSpeed = topSpeedForLevel(level)
         speed = minOf(topSpeed, speed + ACCELERATION * dt)
         z += speed * dt
         heading += curveAt(z) * speed * dt
@@ -469,10 +482,17 @@ class HighwayEngine(
     companion object {
         const val START_SPEED = 20f
 
-        /** Top speed at the start of a run; it climbs to [MAX_SPEED] over [RAMP_SECONDS]. */
+        /** Top speed at level 1. Every [LEVEL_SECONDS] the level goes up and the top speed steps up by [LEVEL_SPEED_STEP]. */
         const val EARLY_TOP_SPEED = 27f
+        const val LEVEL_SECONDS = 25f
+        const val LEVEL_SPEED_STEP = 3f
+        const val TOP_SPEED_CAP = 56f
+
+        /** Reference speed for speed-scaled effects (curve push, screen effects); not a cap. */
         const val MAX_SPEED = 33f
-        const val RAMP_SECONDS = 120f
+
+        /** Obstacle gaps ease from easy to hard over this many seconds (and keep tightening in the late game). */
+        const val RAMP_SECONDS = 60f
         const val ACCELERATION = 1.4f
 
         /**
@@ -522,7 +542,7 @@ class HighwayEngine(
         const val MAGNET_PULL_RATE = 10f
 
         // Spawn events: seconds between attempts, easy -> hard, over DENSITY_RAMP_SECONDS.
-        const val DENSITY_RAMP_SECONDS = 40f
+        const val DENSITY_RAMP_SECONDS = 30f
         const val SPAWN_EASY_INTERVAL = 0.72f
         const val SPAWN_HARD_INTERVAL = 0.3f
         const val SPAWN_RETRY_INTERVAL = 0.08f
@@ -534,11 +554,11 @@ class HighwayEngine(
         // The late game: after RAMP_SECONDS the run keeps getting harder, so a skilled player is never
         // safe forever. `late` climbs 0 -> 1 over LATE_RAMP_SECONDS.
         /** When the late game starts, and how long it takes to reach full strength. */
-        const val LATE_START_SECONDS = 80f
-        const val LATE_RAMP_SECONDS = 100f
+        const val LATE_START_SECONDS = 30f
+        const val LATE_RAMP_SECONDS = 80f
 
-        /** Extra top speed at late = 1. */
-        const val LATE_SPEED_BONUS = 15f
+        /** How far past the hard end of the gap ramp (1) obstacle spacing goes at late = 1. */
+        const val LATE_GAP_EXTRA = 0.75f
 
         /** Fraction cut from the spawn interval at late = 1. */
         const val LATE_INTERVAL_CUT = 0.7f
@@ -565,6 +585,11 @@ class HighwayEngine(
         const val LANE_GAP_EASY = 0.3f
         const val LANE_GAP_HARD = 0.17f
         const val MIN_CLOSING_SPEED = 1f
+
+        /** Level 1 at the start, +1 every [LEVEL_SECONDS]. */
+        fun levelAt(elapsedSeconds: Float): Int = 1 + (elapsedSeconds / LEVEL_SECONDS).toInt()
+
+        fun topSpeedForLevel(level: Int): Float = minOf(TOP_SPEED_CAP, EARLY_TOP_SPEED + LEVEL_SPEED_STEP * (level - 1))
 
         /** Seconds two obstacles [laneDistance] lanes apart must pass the player apart at [difficulty]. */
         fun requiredGapSeconds(laneDistance: Int, difficulty: Float): Float {

@@ -14,13 +14,13 @@ function loadApi() {
   const src = fs.readFileSync(path.join(jsDir, 'highway-engine.js'), 'utf8');
   const ctx = vm.createContext({ Math, console });
   vm.runInContext(
-    src + '\n;globalThis.__api = { HighwayEngine, RoadStrips, HW, TRAFFIC_KINDS, HW_PLAYER_DZ, HW_LANE_CENTERS, HW_LANE_SPACING, HW_HORIZON_FRACTION, curveAt, requiredGapSeconds, skylineScroll, patternBlur, tForDz, dzForT, roadHalfWidth, fadeForDz, HW_PLAYER_T, HW_DRAW_DISTANCE, HW_FADE_DISTANCE };',
+    src + '\n;globalThis.__api = { HighwayEngine, RoadStrips, HW, TRAFFIC_KINDS, HW_PLAYER_DZ, HW_LANE_CENTERS, HW_LANE_SPACING, HW_HORIZON_FRACTION, curveAt, requiredGapSeconds, skylineScroll, patternBlur, levelAt, topSpeedForLevel, tForDz, dzForT, roadHalfWidth, fadeForDz, HW_PLAYER_T, HW_DRAW_DISTANCE, HW_FADE_DISTANCE };',
     ctx,
   );
   return ctx.__api;
 }
 
-const { HighwayEngine, RoadStrips, HW, TRAFFIC_KINDS, HW_PLAYER_DZ, HW_LANE_CENTERS, HW_LANE_SPACING, HW_HORIZON_FRACTION, curveAt, requiredGapSeconds, skylineScroll, patternBlur, tForDz, dzForT, roadHalfWidth, fadeForDz, HW_PLAYER_T, HW_DRAW_DISTANCE, HW_FADE_DISTANCE } = loadApi();
+const { HighwayEngine, RoadStrips, HW, TRAFFIC_KINDS, HW_PLAYER_DZ, HW_LANE_CENTERS, HW_LANE_SPACING, HW_HORIZON_FRACTION, curveAt, requiredGapSeconds, skylineScroll, patternBlur, levelAt, topSpeedForLevel, tForDz, dzForT, roadHalfWidth, fadeForDz, HW_PLAYER_T, HW_DRAW_DISTANCE, HW_FADE_DISTANCE } = loadApi();
 
 /** Small seeded PRNG so every run is reproducible. */
 function mulberry32(seed) {
@@ -62,7 +62,7 @@ test('the projection is its own inverse and puts the car where it belongs', () =
   for (let i = 0; i < s.count; i++) assert.ok(Math.abs(dzForT(tForDz(s.dz[i])) - s.dz[i]) < 1e-2);
 });
 
-test('the game keeps getting harder after the ramp: speed, fuel and standing obstacles', () => {
+test('the game keeps getting harder: speed steps up every level, the late game kicks in', () => {
   const eng = new HighwayEngine(() => {}, mulberry32(3));
   eng.start();
   let earlyTop = 0, lateTop = 0;
@@ -74,9 +74,10 @@ test('the game keeps getting harder after the ramp: speed, fuel and standing obs
     if (tick === 60 * 20) earlyTop = eng.speed;
     lateTop = Math.max(lateTop, eng.speed);
   }
-  assert.ok(Math.abs(eng.late - 1) < 1e-4, 'late is full 180 s in');
-  assert.ok(earlyTop <= HW.MAX_SPEED, 'still under the old cap at 60 s: ' + earlyTop);
-  assert.ok(lateTop > HW.MAX_SPEED + HW.LATE_SPEED_BONUS * 0.8, 'late the top speed goes beyond it: ' + lateTop);
+  assert.ok(Math.abs(eng.late - 1) < 1e-4, 'late is full 300 s in');
+  assert.ok(Math.abs(earlyTop - topSpeedForLevel(3)) < 0.5, 'level 3 top speed at 60 s: ' + earlyTop);
+  assert.ok(lateTop > earlyTop + 15, 'much faster later on: ' + lateTop);
+  assert.ok(lateTop <= HW.TOP_SPEED_CAP + 1e-6, 'never past the cap: ' + lateTop);
 });
 
 test('late in the run: more standing obstacles, and gates that always leave a lane open', () => {
@@ -365,7 +366,7 @@ test('traffic is spawned fairly: never a wall nobody could dodge', () => {
     engine.traffic = engine.traffic.filter((c) => c.z >= engine.z + HW_PLAYER_DZ - 1);
     engine.tick(1 / 60);
     if (engine.status !== 'RUNNING') engine.start();
-    const difficulty = Math.min(1, Math.max(0, engine.elapsedSeconds / HW.RAMP_SECONDS));
+    const difficulty = engine.gapDifficulty;
     const passIn = (c) => (c.z - engine.z - HW_PLAYER_DZ) / Math.max(1, engine.speed - c.speed);
     const laneOf = (c) => HW_LANE_CENTERS.reduce((b, v, i) => (Math.abs(v - c.lx) < Math.abs(HW_LANE_CENTERS[b] - c.lx) ? i : b), 0);
     for (const fresh of engine.traffic.filter((c) => !seen.has(c.id))) {
@@ -395,7 +396,21 @@ test('the top speed climbs with the run', () => {
     engine.tick(0.05);
   }
   assert.ok(engine.speed > HW.EARLY_TOP_SPEED + 5);
-  assert.ok(engine.speed <= HW.MAX_SPEED + HW.LATE_SPEED_BONUS);
+  assert.ok(engine.speed <= HW.TOP_SPEED_CAP);
+});
+
+test('levels: +1 every LEVEL_SECONDS, each a clear top-speed step, capped', () => {
+  assert.equal(levelAt(0), 1);
+  assert.equal(levelAt(HW.LEVEL_SECONDS - 0.01), 1);
+  assert.equal(levelAt(HW.LEVEL_SECONDS), 2);
+  assert.equal(topSpeedForLevel(1), HW.EARLY_TOP_SPEED);
+  assert.ok(topSpeedForLevel(2) - topSpeedForLevel(1) >= 2.5, 'a step you can feel');
+  assert.equal(topSpeedForLevel(100), HW.TOP_SPEED_CAP);
+  const eng = new HighwayEngine(() => {}, mulberry32(9));
+  eng.start();
+  assert.equal(eng.level, 1);
+  for (let i = 0; i < (HW.LEVEL_SECONDS + 1) * 20; i++) { eng.traffic.length = 0; eng.fuel = HW.MAX_FUEL; eng.tick(0.05); }
+  assert.equal(eng.level, 2);
 });
 
 test('fuel drains, and an empty tank ends the run', () => {

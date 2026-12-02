@@ -40,19 +40,13 @@ const state = {
 // Bump this whenever an asset file is replaced in place (same filename, new pixels) — the
 // dev server sends no cache-control headers, so browsers otherwise keep serving stale
 // bytes for a path they've already fetched, same issue as the JS/CSS ?v= busters.
-const ASSET_VERSION = 3;
+const ASSET_VERSION = 4;
 
 const images = {};
 function preloadImage(path) {
   if (images[path]) return images[path];
   const img = new Image();
-  // Smooth-art trial: same file name under assets/smooth/, falling back to the pixel art until it exists.
-  if (HW_ART_STYLE === 'smooth' && path.startsWith('assets/')) {
-    img.onerror = () => { img.onerror = null; img.src = path + '?v=' + ASSET_VERSION; };
-    img.src = path.replace('assets/', 'assets/smooth/') + '?v=' + ASSET_VERSION;
-  } else {
-    img.src = path + '?v=' + ASSET_VERSION;
-  }
+  img.src = path + '?v=' + ASSET_VERSION;
   images[path] = img;
   return img;
 }
@@ -248,7 +242,7 @@ let engine = null;
 let lastFrameTime = 0;
 let rafId = null;
 let lastNearMissCount = 0;
-let lateToastShown = false;
+let shownLevel = 1;
 
 function startGame() {
   document.querySelector('.controls-hint').style.opacity = '';
@@ -262,7 +256,7 @@ function startGame() {
   });
   engine.start();
   lastNearMissCount = 0;
-  lateToastShown = false;
+  shownLevel = 1;
   audio.startBgm();
 
   lastFrameTime = performance.now();
@@ -314,9 +308,9 @@ function updateHud() {
   fuelBar.style.background = fuelPct > 50 ? '#4CAF50' : fuelPct > 20 ? '#FFC93C' : '#E63946';
   if (engine.nearMissCount > lastNearMissCount) showToast(`NEAR MISS!  +${HW.NEAR_MISS_SCORE}`);
   lastNearMissCount = engine.nearMissCount;
-  if (!lateToastShown && engine.late > 0) {
-    lateToastShown = true;
-    showToast(t('hud_level_up'));
+  if (engine.level > shownLevel) {
+    shownLevel = engine.level;
+    if (shownLevel > 1) showToast(t('hud_level_up', shownLevel));
   }
   document.getElementById('btn-pause').classList.toggle('hidden', engine.status !== 'RUNNING' || engine.paused);
   document.getElementById('pause-overlay').classList.toggle('hidden', !(engine.status === 'RUNNING' && engine.paused));
@@ -420,7 +414,7 @@ document.getElementById('btn-retry').addEventListener('click', () => {
 function restartRun() {
   engine.start();
   lastNearMissCount = 0;
-  lateToastShown = false;
+  shownLevel = 1;
   lastFrameTime = performance.now();
   if (rafId) cancelAnimationFrame(rafId);
   rafId = requestAnimationFrame(loop);
@@ -537,7 +531,6 @@ window.addEventListener('keydown', (e) => {
 });
 
 // ---------- Boot ----------
-if (HW_ART_STYLE === 'smooth') document.getElementById('screen-home').classList.add('smooth-art');
 applyI18n();
 hydrateIcons();
 refreshHomeBest();

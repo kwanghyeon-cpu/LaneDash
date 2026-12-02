@@ -1,6 +1,7 @@
 # Lane Dash
 
 세로 화면 아웃런 스타일 레이싱 게임. 차 뒤에서 바라보는 5차선 도로를 좌우 버튼으로 한 차선씩 옮겨 가며 차량·장애물을 피한다.
+그림은 깔끔한 캐주얼 일러스트(3.2부터, 그 전에는 픽셀아트)이고, 도로는 코드로 부드럽게 그린다(`drawSmoothRoad`).
 Android 앱(Kotlin, Jetpack Compose)과 웹 버전(HTML5/JS)이 같은 엔진 값을 쓴다.
 
 - 패키지 `com.khcompany.lanedash`, Google Play 출시 중. 버전은 `app/build.gradle.kts`(현재 3.1.0, versionCode 26)
@@ -17,7 +18,8 @@ Android 앱(Kotlin, Jetpack Compose)과 웹 버전(HTML5/JS)이 같은 엔진 �
 - 화면 흐름: 타이틀 → 도시 선택 → 자동차 선택 → 게임 → 순위표 (`LaneDashApp.kt` ↔ `web/js/main.js`)
 - 도로 투영: 거리 → 화면 높이는 `tForDz`/`dzForT`(완만한 원근), 도로 폭은 `roadHalfWidth`(수평선에서도 폭이 남음).
   화면 맨 아래 도로는 항상 중앙에 고정되고, 차가 그 위를 좌우로 움직인다.
-- 난이도: 초반 램프(`RAMP_SECONDS`, `DENSITY_RAMP_SECONDS`) + 후반 `late`(`LATE_START_SECONDS`부터 속도·밀도·정지 장애물·게이트·연료 소모 증가).
+- 난이도: **레벨**(`LEVEL_SECONDS`=25초마다 +1, 최고 속도가 `LEVEL_SPEED_STEP`씩 올라 `TOP_SPEED_CAP`까지, 화면에 "LEVEL n" 표시) + 장애물 간격 램프(`RAMP_SECONDS`, `DENSITY_RAMP_SECONDS`)
+  + 후반 `late`(`LATE_START_SECONDS`부터 밀도·정지 장애물·게이트·연료 소모 증가, 간격도 `LATE_GAP_EXTRA`만큼 더 좁아짐). `MAX_SPEED`는 효과용 기준 속도일 뿐 상한이 아니다.
   장애물은 공정성 규칙(`requiredGapSeconds`)과 레인 분산(`obstacleLaneOrder`, 같은 레인 추가 간격)을 지켜 생성된다.
 - 아이템: 연료통, 방어막(6초), 자석(8초). 근접 회피 보너스. 게임오버 전면광고(10판마다), 보상형 "광고 보고 계속하기"(판당 1회).
 - 언어: 휴대폰·브라우저 언어가 한국어면 한국어, 그 외는 영어(3.1.0부터). 앱은 `res/values/strings.xml`(영어 기본)·`values-ko`, 웹은 `web/js/i18n.js`(`?lang=en|ko`로 강제).
@@ -56,6 +58,7 @@ Android 앱(Kotlin, Jetpack Compose)과 웹 버전(HTML5/JS)이 같은 엔진 �
 ## 도구와 자산
 
 - 스토어 스크린샷(1080×1920): `node tools/store-screenshots/serve.mjs screenshots-3.1` 후 `http://127.0.0.1:8145/shots.html?save=1` (영어판은 폴더 이름 끝에 `-en`, 주소에 `&lang=en`)
-- 도시 배경 가공: `node design/city-backdrops/make-backdrops.cjs` (제미나이 원본 → 지면 띠 정리·좌우 이음·용량 축소), 프롬프트 `design/city-backdrops/gemini-prompts.md`
+- 그림 가공: `node design/smooth-art/make-smooth.cjs` — `design/smooth-art/originals/`의 제미나이 원본(파일 이름 = 게임 이름)을 WebP로 만들어 웹(`web/assets/{cities,rear,ui}`)과 앱(`drawable-nodpi`)에 함께 넣는다.
+  배경은 하늘 자르기(2.45:1)·잔디색 땅 띠·좌우 이음·워터마크 지우기, 차·장애물은 흰 배경 지우기·384px. 프롬프트 `design/smooth-art/gemini-prompts.md`. (`design/city-backdrops/`는 옛 픽셀아트용)
 - 아이콘: Phosphor 글리프를 `tools/gen-icons.mjs`로 앱·웹에 생성. 새 아이콘은 Iconify에서 가져오고 라이선스를 확인해 `NOTICE.md`에 적는다.
 - 블로그 개발기(`blog/`)와 카드뉴스(`store-assets/instagram*`)는 로컬에만 두고 커밋하지 않는다.

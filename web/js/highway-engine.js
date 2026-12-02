@@ -158,20 +158,28 @@ function skylineScroll(strips, screenWidth) {
  * in road half-widths and heightFactor (height / width) matches the sprite.
  */
 const TRAFFIC_KINDS = {
-  SEDAN: { name: 'SEDAN', halfWidth: 0.14, heightFactor: 0.74, minSpeed: 9, maxSpeed: 13, sprite: 'assets/rear/traffic_rear_sedan.png', color: '#8D99AE' },
-  SUV: { name: 'SUV', halfWidth: 0.15, heightFactor: 0.88, minSpeed: 8.5, maxSpeed: 12.5, sprite: 'assets/rear/traffic_rear_suv.png', color: '#5C6478' },
-  BUS: { name: 'BUS', halfWidth: 0.19, heightFactor: 1.05, minSpeed: 7, maxSpeed: 10.5, sprite: 'assets/rear/traffic_rear_bus.png', color: '#A7AFBF' },
-  TRUCK: { name: 'TRUCK', halfWidth: 0.18, heightFactor: 1.29, minSpeed: 6, maxSpeed: 9.5, sprite: 'assets/rear/traffic_rear_truck.png', color: '#7F8CA8' },
-  CONE: { name: 'CONE', halfWidth: 0.09, heightFactor: 1.35, minSpeed: 0, maxSpeed: 0, sprite: 'assets/rear/hw_cone.png', color: '#FF7A1A' },
-  BARRIER: { name: 'BARRIER', halfWidth: 0.17, heightFactor: 1.1, minSpeed: 0, maxSpeed: 0, sprite: 'assets/rear/hw_barrier.png', color: '#FFE03A' },
+  SEDAN: { name: 'SEDAN', halfWidth: 0.14, heightFactor: 0.74, minSpeed: 9, maxSpeed: 13, sprite: 'assets/rear/traffic_rear_sedan.webp', color: '#8D99AE' },
+  SUV: { name: 'SUV', halfWidth: 0.15, heightFactor: 0.88, minSpeed: 8.5, maxSpeed: 12.5, sprite: 'assets/rear/traffic_rear_suv.webp', color: '#5C6478' },
+  BUS: { name: 'BUS', halfWidth: 0.19, heightFactor: 1.05, minSpeed: 7, maxSpeed: 10.5, sprite: 'assets/rear/traffic_rear_bus.webp', color: '#A7AFBF' },
+  TRUCK: { name: 'TRUCK', halfWidth: 0.18, heightFactor: 1.29, minSpeed: 6, maxSpeed: 9.5, sprite: 'assets/rear/traffic_rear_truck.webp', color: '#7F8CA8' },
+  CONE: { name: 'CONE', halfWidth: 0.09, heightFactor: 1.35, minSpeed: 0, maxSpeed: 0, sprite: 'assets/rear/hw_cone.webp', color: '#FF7A1A' },
+  BARRIER: { name: 'BARRIER', halfWidth: 0.17, heightFactor: 1.1, minSpeed: 0, maxSpeed: 0, sprite: 'assets/rear/hw_barrier.webp', color: '#FFE03A' },
 };
+
+/** Level 1 at the start, +1 every LEVEL_SECONDS. */
+function levelAt(elapsedSeconds) { return 1 + Math.floor(elapsedSeconds / HW.LEVEL_SECONDS); }
+function topSpeedForLevel(level) { return Math.min(HW.TOP_SPEED_CAP, HW.EARLY_TOP_SPEED + HW.LEVEL_SPEED_STEP * (level - 1)); }
 
 const HW = {
   START_SPEED: 20,
-  /** Top speed at the start of a run; it climbs to MAX_SPEED over RAMP_SECONDS. */
+  /** Top speed at level 1. Every LEVEL_SECONDS the level goes up and the top speed steps up by LEVEL_SPEED_STEP. */
   EARLY_TOP_SPEED: 27,
+  LEVEL_SECONDS: 25,
+  LEVEL_SPEED_STEP: 3.0,
+  TOP_SPEED_CAP: 56,
+  /** Reference speed for speed-scaled effects (curve push, screen effects); not a cap. */
   MAX_SPEED: 33,
-  RAMP_SECONDS: 120,
+  RAMP_SECONDS: 60,
   ACCELERATION: 1.4,
   /** The lane-chasing spring: ~22 rad/s, damping ratio ~0.7 — a lane takes ~0.15 s, a few percent overshoot. */
   LANE_SPRING: 480,
@@ -206,7 +214,7 @@ const HW = {
   MAGNET_RANGE: 9,
   MAGNET_PULL_RATE: 10,
   // Spawn events: seconds between attempts, easy -> hard, over DENSITY_RAMP_SECONDS.
-  DENSITY_RAMP_SECONDS: 40,
+  DENSITY_RAMP_SECONDS: 30,
   SPAWN_EASY_INTERVAL: 0.72,
   SPAWN_HARD_INTERVAL: 0.30,
   SPAWN_RETRY_INTERVAL: 0.08,
@@ -218,10 +226,10 @@ const HW = {
   // The late game: after RAMP_SECONDS the run keeps getting harder, so a skilled player is never
   // safe forever. `late` climbs 0 -> 1 over LATE_RAMP_SECONDS (and a bit past it).
   /** When the late game starts, and how long it takes to reach full strength. */
-  LATE_START_SECONDS: 80,
-  LATE_RAMP_SECONDS: 100,
-  /** Extra top speed at late = 1. */
-  LATE_SPEED_BONUS: 15,
+  LATE_START_SECONDS: 30,
+  LATE_RAMP_SECONDS: 80,
+  /** How far past the hard end of the gap ramp (1) obstacle spacing goes at late = 1. */
+  LATE_GAP_EXTRA: 0.75,
   /** Fraction cut from the spawn interval at late = 1. */
   LATE_INTERVAL_CUT: 0.7,
   /** Extra fuel drain per second at late = 1. */
@@ -301,6 +309,8 @@ class HighwayEngine {
     this.fuelWarningPlayed = false;
     this.nearMissFlash = 0; // seconds left of the "NEAR MISS" flash
     this.late = 0;
+    this.level = 1;
+    this.gapDifficulty = 0;
     this.laneLastSpawn = HW_LANE_CENTERS.map(() => -10);
     this.elapsedSeconds = 0;
     this.heading = 0; // accumulated road heading; the renderer scrolls the skyline by it
@@ -334,14 +344,18 @@ class HighwayEngine {
 
     // Difficulty (speed, how tight the gaps are) eases from 0 to 1 over RAMP_SECONDS; traffic density
     // ramps up much faster, over DENSITY_RAMP_SECONDS, so the road fills early.
-    const difficulty = Math.min(1, Math.max(0, this.elapsedSeconds / HW.RAMP_SECONDS));
+    const rampDifficulty = Math.min(1, Math.max(0, this.elapsedSeconds / HW.RAMP_SECONDS));
     const density = Math.min(1, Math.max(0, this.elapsedSeconds / HW.DENSITY_RAMP_SECONDS));
     // After the ramp the game keeps tightening: speed, traffic, static obstacles, gates and fuel use.
     const late = Math.min(1, Math.max(0, (this.elapsedSeconds - HW.LATE_START_SECONDS) / HW.LATE_RAMP_SECONDS));
     this.late = late;
+    // Gaps between obstacles keep tightening through the late game, past the "hard" end of the ramp.
+    const difficulty = rampDifficulty + HW.LATE_GAP_EXTRA * late;
+    this.gapDifficulty = difficulty;
 
-    // Speed: auto-accelerates toward a top speed that creeps up with difficulty.
-    const topSpeed = HW.EARLY_TOP_SPEED + (HW.MAX_SPEED - HW.EARLY_TOP_SPEED) * difficulty + HW.LATE_SPEED_BONUS * late;
+    // Speed: auto-accelerates toward the current level's top speed, so each level is a felt jump.
+    this.level = levelAt(this.elapsedSeconds);
+    const topSpeed = topSpeedForLevel(this.level);
     this.speed = Math.min(topSpeed, this.speed + HW.ACCELERATION * dt);
     this.z += this.speed * dt;
     this.heading += curveAt(this.z) * this.speed * dt;

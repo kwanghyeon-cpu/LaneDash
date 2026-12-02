@@ -1,17 +1,28 @@
 // Usage: node design/smooth-art/make-smooth.cjs   (needs ImageMagick `magick`)
-// Turns the Gemini originals in design/smooth-art/originals/ into the smooth-art trial assets under web/assets/smooth/:
-//   <city>.png        -> cities/city_<city>.png  (cropped to the skyline, flat ground strip in the smooth grass color, seamless)
-//   <sprite>.png      -> rear/<sprite>.png       (white background removed, trimmed, 384 px wide like the pixel sprites)
-// Unlike the pixel backdrops there is no color reduction (it would band the soft gradients).
+// Turns the Gemini originals in design/smooth-art/originals/ into the game art, as WebP, for both builds:
+//   <city>         -> web/assets/cities/city_<city>.webp  + app drawable-nodpi/city_<city>.webp
+//                     (cropped to the skyline, flat ground strip in the grass color, seamless edges)
+//   <sprite>       -> web/assets/rear/<sprite>.webp       + app drawable-nodpi/<sprite>.webp
+//                     (white background removed, trimmed, 384 px wide)
+//   home_portrait  -> web/assets/ui/home_portrait.webp    + app drawable-nodpi/home_portrait.webp
+// WebP at q88 keeps the soft gradients clean at a small fraction of the PNG size.
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 const ROOT = path.join(__dirname, '..', '..');
 const SRC = path.join(__dirname, 'originals');
-const OUT = path.join(ROOT, 'web', 'assets', 'smooth');
+const WEB = path.join(ROOT, 'web', 'assets');
+const APP = path.join(ROOT, 'app', 'src', 'main', 'res', 'drawable-nodpi');
 const TMP = path.join(require('os').tmpdir(), 'lanedash-smooth');
-for (const d of [path.join(OUT, 'cities'), path.join(OUT, 'rear'), TMP]) fs.mkdirSync(d, { recursive: true });
+for (const d of ['cities', 'rear', 'ui'].map((x) => path.join(WEB, x)).concat(TMP)) fs.mkdirSync(d, { recursive: true });
 const magick = (...args) => execFileSync('magick', args, { maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'pipe'] });
+/** Writes tmp PNG as WebP to web/assets/<dir>/<name>.webp and the app drawable of the same name. */
+function publish(tmpPng, dir, name) {
+  const web = path.join(WEB, dir, name + '.webp');
+  magick(tmpPng, '-quality', '88', '-define', 'webp:alpha-quality=100', '-define', 'webp:method=6', web);
+  fs.copyFileSync(web, path.join(APP, name + '.webp'));
+  return (fs.statSync(web).size / 1e3).toFixed(0) + 'KB';
+}
 
 const mix = (a, b, t) => {
   const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16);
@@ -41,13 +52,12 @@ for (const f of files) {
 
 /** Title screen: fills 1080x2160 (the app crops it top-weighted, the web centers it). */
 function title(id, src) {
-  fs.mkdirSync(path.join(OUT, 'ui'), { recursive: true });
-  const out = path.join(OUT, 'ui', `${id}.png`);
+  const out = path.join(TMP, `${id}_out.png`);
   // Watermark on the road at bottom-right: cover it with plain road from just to its left.
   const [x, y, w, h] = [1365, 2580, 120, 120];
   const cover = ['(', '+clone', '-crop', `${w}x${h}+${x - w - 20}+${y}`, ')', '-geometry', `+${x}+${y}`, '-composite'];
   magick(src, ...cover, '-resize', '1080x2160^', '-gravity', 'center', '-extent', '1080x2160', '-strip', '-define', 'png:compression-level=9', out);
-  console.log(`title ${id}: 1080x2160, ${(fs.statSync(out).size / 1e6).toFixed(2)}MB (check the bottom-right corner for a watermark)`);
+  console.log(`title ${id}: 1080x2160, ${publish(out, 'ui', id)} (check the bottom-right corner for a watermark)`);
 }
 
 function backdrop(id, src) {
@@ -77,14 +87,14 @@ function backdrop(id, src) {
   magick(t('trim'), '-crop', `${SEAM}x${keep - top}+0+0`, '+repage', t('head'));
   magick(t('trim'), '-crop', `${W - 2 * SEAM}x${keep - top}+${SEAM}+0`, '+repage', t('mid'));
   magick(t('tail'), t('head'), '(', '-size', `${keep - top}x${SEAM}`, 'gradient:black-white', '-rotate', '-90', ')', '-compose', 'over', '-composite', t('blend'));
-  const out = path.join(OUT, 'cities', `city_${id}.png`);
+  const out = path.join(TMP, `${id}_out.png`);
   magick(t('blend'), t('mid'), '+append', '+repage', '-resize', `${MAX_W}x>`, '-strip', '-define', 'png:compression-level=9', out);
-  console.log(`city ${id}: src ${W}x${H}, ground row ${g}, grass ${grass}, ${(fs.statSync(out).size / 1e6).toFixed(2)}MB`);
+  console.log(`city ${id}: src ${W}x${H}, ground row ${g}, grass ${grass}, ${publish(out, 'cities', 'city_' + id)}`);
 }
 
 function sprite(id, src) {
   const [W, H] = magick('identify', '-format', '%w %h', src).toString().trim().split(' ').map(Number);
-  const out = path.join(OUT, 'rear', `${id}.png`);
+  const out = path.join(TMP, `${id}_out.png`);
   // Flood the white background from every corner (the outline keeps the white license plate inside),
   // eat the 1 px white fringe, trim, and size like the pixel sprites.
   const fills = [[0, 0], [W - 1, 0], [0, H - 1], [W - 1, H - 1]].flatMap(([x, y]) => ['-draw', `color ${x},${y} floodfill`]);
@@ -95,5 +105,5 @@ function sprite(id, src) {
     '-channel', 'A', '-morphology', 'Erode', 'Disk:1.5', '+channel',
     '-trim', '+repage', '-resize', '384x', '-strip', '-define', 'png:compression-level=9', out);
   const dims = magick('identify', '-format', '%wx%h', out).toString().trim();
-  console.log(`sprite ${id}: ${dims}, ${(fs.statSync(out).size / 1e3).toFixed(0)}KB`);
+  console.log(`sprite ${id}: ${dims}, ${publish(out, 'rear', id)}`);
 }

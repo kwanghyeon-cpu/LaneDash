@@ -367,7 +367,7 @@ class HighwayEngineTest {
             engine.traffic.removeAll { it.z < engine.z + HW_PLAYER_DZ - 1f } // keep it alive and the list small
             engine.tick(1f / 60f)
             if (engine.status != GameStatus.RUNNING) engine.start()
-            val difficulty = (engine.elapsedSeconds / HighwayEngine.RAMP_SECONDS).coerceIn(0f, 1f)
+            val difficulty = engine.gapDifficulty
             fun passIn(car: TrafficCar) = (car.z - engine.z - HW_PLAYER_DZ) / (engine.speed - car.speed).coerceAtLeast(1f)
             fun laneOf(car: TrafficCar) = HW_LANE_CENTERS.indices.minBy { abs(HW_LANE_CENTERS[it] - car.lx) }
             for (fresh in engine.traffic.filter { seen.add(it.id) }) {
@@ -443,11 +443,28 @@ class HighwayEngineTest {
             engine.tick(0.05f)
         }
         assertTrue(engine.speed > HighwayEngine.EARLY_TOP_SPEED + 5f)
-        assertTrue(engine.speed <= HighwayEngine.MAX_SPEED + HighwayEngine.LATE_SPEED_BONUS)
+        assertTrue(engine.speed <= HighwayEngine.TOP_SPEED_CAP)
     }
 
     @Test
-    fun theGameKeepsGettingHarderAfterTheRamp_speedFuelAndStandingObstacles() {
+    fun levels_upEveryLevelSeconds_eachAClearTopSpeedStep_capped() {
+        assertEquals(1, HighwayEngine.levelAt(0f))
+        assertEquals(1, HighwayEngine.levelAt(HighwayEngine.LEVEL_SECONDS - 0.01f))
+        assertEquals(2, HighwayEngine.levelAt(HighwayEngine.LEVEL_SECONDS))
+        assertEquals(HighwayEngine.EARLY_TOP_SPEED, HighwayEngine.topSpeedForLevel(1), 1e-6f)
+        assertTrue("a step you can feel", HighwayEngine.topSpeedForLevel(2) - HighwayEngine.topSpeedForLevel(1) >= 2.5f)
+        assertEquals(HighwayEngine.TOP_SPEED_CAP, HighwayEngine.topSpeedForLevel(100), 1e-6f)
+        assertEquals(1, engine.level)
+        repeat(((HighwayEngine.LEVEL_SECONDS + 1f) * 20).toInt()) {
+            engine.traffic.clear()
+            keepFueled(0.05f)
+            engine.tick(0.05f)
+        }
+        assertEquals(2, engine.level)
+    }
+
+    @Test
+    fun theGameKeepsGettingHarder_speedStepsUpEveryLevel_theLateGameKicksIn() {
         // A ghost run (no obstacles in the way, kept fueled) to see what the clock alone does.
         var earlyTop = 0f
         var lateTop = 0f
@@ -459,10 +476,11 @@ class HighwayEngineTest {
             if (tick == 60 * 20) earlyTop = engine.speed
             lateTop = maxOf(lateTop, engine.speed)
         }
-        assertEquals("late is full 180 s in", 1f, engine.late, 1e-4f)
-        assertTrue("60 s in the speed is still under the old cap (" + earlyTop + ")", earlyTop <= HighwayEngine.MAX_SPEED)
-        assertTrue("late the top speed goes beyond it (" + lateTop + ")", lateTop > HighwayEngine.MAX_SPEED + HighwayEngine.LATE_SPEED_BONUS * 0.8f)
-        assertTrue("late is 0 before the ramp ends", HighwayEngine().also { it.start(); repeat(100) { _ -> it.tick(0.05f) } }.late == 0f)
+        assertEquals("late is full 300 s in", 1f, engine.late, 1e-4f)
+        assertEquals("level 3 top speed at 60 s", HighwayEngine.topSpeedForLevel(3), earlyTop, 0.5f)
+        assertTrue("much faster later on ($lateTop)", lateTop > earlyTop + 15f)
+        assertTrue("never past the cap ($lateTop)", lateTop <= HighwayEngine.TOP_SPEED_CAP + 1e-4f)
+        assertTrue("late is 0 before it starts", HighwayEngine().also { it.start(); repeat(100) { _ -> it.tick(0.05f) } }.late == 0f)
     }
 
     @Test

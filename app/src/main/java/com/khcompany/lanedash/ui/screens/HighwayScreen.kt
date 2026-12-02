@@ -132,9 +132,11 @@ private const val LEVEL_UP_SECONDS = 3f
 
 /** Pickup badge radius, in road half-widths at the same depth. */
 private const val ITEM_RADIUS = 0.17f
-private val ROAD_GRASS = Color(0xFF2E7D32)
-private val RUMBLE_RED = Color(0xFFC4343A)
-private val RUMBLE_WHITE = Color(0xFFD8D8D8)
+// Clean casual look: soft grass, coral/cream curbs, solid white edge lines. Mirrors web/js/highway-render.js.
+private val ROAD_GRASS = Color(0xFF5DB86A)
+private val ROAD_GRASS_DEEP = Color(0xFF1E5C2A)
+private val CURB_A = Color(0xFFEF7B6B)
+private val CURB_B = Color(0xFFF6F1E7)
 
 /**
  * The game: a behind-the-car "OutRun" road. Lane buttons (or a sideways swipe) move one lane per
@@ -172,15 +174,8 @@ fun HighwayScreen(
     var trafficSprites by remember { mutableStateOf<Map<TrafficKind, ImageBitmap?>>(emptyMap()) }
     var ready by remember { mutableStateOf(false) }
 
-    // Reused every frame: one batched path per color instead of hundreds of separate rects.
-    val darkGrass = remember { Path() }
-    val roadLight = remember { Path() }
-    val roadDark = remember { Path() }
-    val rumbleRed = remember { Path() }
-    val rumbleWhite = remember { Path() }
-    val laneMarks = remember { Path() }
-    val laneMarksFar = remember { Path() }
-    val laneMarksBlurred = remember { Path() }
+    // Reused every frame: one batched path per color instead of hundreds of separate shapes.
+    val road = remember { SmoothRoadPaths() }
     val roadside = remember { RoadsideBatch() }
 
     DisposableEffect(Unit) {
@@ -269,52 +264,10 @@ fun HighwayScreen(
                 )
             }
 
-            val grassLight = lerp(ROAD_GRASS, city.haze, 0.2f)
-            val grassDark = lerp(Color(0xFF276B2A), city.haze, 0.2f)
-            // Stripes, rumble strips and dashes blend toward their average color when they would flicker.
+            // Stripes, curbs and dashes blend toward their average color when they would flicker.
             val bandBlur = patternBlur(engine.speed, STRIPE_LENGTH * 2f) * 0.5f
             val dashBlur = patternBlur(engine.speed, DASH_PERIOD)
-            drawRect(lerp(grassLight, grassDark, bandBlur), Offset(0f, horizonY), Size(w, roadH))
-
-            darkGrass.reset(); roadLight.reset(); roadDark.reset()
-            rumbleRed.reset(); rumbleWhite.reset(); laneMarks.reset(); laneMarksFar.reset(); laneMarksBlurred.reset()
-            for (i in 0 until strips.count) {
-                val top = strips.yTop[i]
-                val bottom = strips.yBottom[i] + 0.5f
-                val cx = strips.centerX[i]
-                val hw = strips.halfWidth[i]
-                val odd = strips.band[i] == 1
-                if (odd) darkGrass.addRect(Rect(0f, top, w, bottom))
-                val rumble = hw * 0.14f
-                val rumblePath = if (odd) rumbleWhite else rumbleRed
-                rumblePath.addRect(Rect(cx - hw - rumble, top, cx - hw, bottom))
-                rumblePath.addRect(Rect(cx + hw, top, cx + hw + rumble, bottom))
-                (if (odd) roadDark else roadLight).addRect(Rect(cx - hw, top, cx + hw, bottom))
-                val depth = strips.dz[i]
-                val dashPhase = (engine.z + depth) / DASH_PERIOD
-                val far = depth > DASH_FADE_DISTANCE
-                val half = hw * 0.02f
-                val dashOn = dashPhase - floor(dashPhase) < DASH_FRACTION
-                for (divider in 1 until HW_LANE_COUNT) {
-                    val x = cx + (-1f + HW_LANE_SPACING * divider) * hw
-                    val rect = Rect(x - half, top, x + half, bottom)
-                    if (far) {
-                        laneMarksFar.addRect(rect)
-                    } else {
-                        if (dashOn) laneMarks.addRect(rect)
-                        if (dashBlur > 0f) laneMarksBlurred.addRect(rect)
-                    }
-                }
-            }
-            drawPath(darkGrass, lerp(grassDark, grassLight, bandBlur))
-            drawPath(rumbleRed, lerp(RUMBLE_RED, RUMBLE_WHITE, bandBlur))
-            drawPath(rumbleWhite, lerp(RUMBLE_WHITE, RUMBLE_RED, bandBlur))
-            drawPath(roadLight, lerp(city.roadColor, Color.White, 0.10f - 0.05f * bandBlur))
-            drawPath(roadDark, lerp(city.roadColor, Color.White, 0.05f + 0.05f * bandBlur))
-            drawPath(laneMarksFar, city.roadLineColor.copy(alpha = 0.4f))
-            // Blurred dashes become a steady line as bright as the dashes are on average.
-            if (dashBlur > 0f) drawPath(laneMarksBlurred, city.roadLineColor.copy(alpha = 0.9f * DASH_FRACTION * dashBlur))
-            drawPath(laneMarks, city.roadLineColor.copy(alpha = 0.9f * (1f - dashBlur)))
+            drawSmoothRoad(road, strips, horizonY, engine.z, city, bandBlur, dashBlur)
             drawRoadside(
                 batch = roadside,
                 strips = strips,
@@ -711,11 +664,11 @@ private fun HighwayHud(engine: HighwayEngine, highScore: Int, modifier: Modifier
                     .alpha((engine.nearMissFlash / HighwayEngine.NEAR_MISS_FLASH_SECONDS * 1.6f).coerceIn(0f, 1f)),
             )
         }
-        // The late game starts: a short notice that things are about to speed up.
-        val sinceLate = engine.elapsedSeconds - HighwayEngine.LATE_START_SECONDS
-        if (engine.status == GameStatus.RUNNING && sinceLate in 0f..LEVEL_UP_SECONDS) {
+        // Each new level: a short notice that the top speed just went up.
+        val sinceLate = engine.elapsedSeconds - (engine.level - 1) * HighwayEngine.LEVEL_SECONDS
+        if (engine.status == GameStatus.RUNNING && engine.level > 1 && sinceLate in 0f..LEVEL_UP_SECONDS) {
             Text(
-                text = stringResource(R.string.hud_level_up),
+                text = stringResource(R.string.hud_level_up, engine.level),
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier
@@ -857,6 +810,116 @@ private inline fun DrawScope.withFade(fade: Float, bounds: Rect, block: DrawScop
     drawIntoCanvas { it.saveLayer(bounds, paint) }
     block()
     drawIntoCanvas { it.restore() }
+}
+
+/** The reusable paths of the smooth road, filled once per color per frame. */
+private class SmoothRoadPaths {
+    val mow = Path()
+    val curbA = Path()
+    val curbB = Path()
+    val road = Path()
+    val sheen = Path()
+    val edges = Path()
+    val dashes = Path()
+    val farLines = Path()
+    val blurred = Path()
+    fun reset() = listOf(mow, curbA, curbB, road, sheen, edges, dashes, farLines, blurred).forEach { it.reset() }
+}
+
+/**
+ * The road as continuous shapes through the strip centers (no stair-stepped edges), soft grass with faint
+ * mowing bands, coral/cream curbs, solid white edge lines and lane dashes. Mirrors drawSmoothRoad in
+ * web/js/highway-render.js.
+ */
+private fun DrawScope.drawSmoothRoad(
+    p: SmoothRoadPaths,
+    strips: RoadStrips,
+    horizonY: Float,
+    cameraZ: Float,
+    city: CityTheme,
+    bandBlur: Float,
+    dashBlur: Float,
+) {
+    val n = strips.count
+    if (n < 2) return
+    val w = size.width
+    val h = size.height
+    // Edge points: the screen bottom, each strip's middle row, then the horizon.
+    val m = n + 2
+    val ys = FloatArray(m)
+    val cx = FloatArray(m)
+    val hw = FloatArray(m)
+    ys[0] = h + 2f; cx[0] = strips.centerX[0]; hw[0] = strips.halfWidth[0]
+    for (i in 0 until n) {
+        ys[i + 1] = (strips.yTop[i] + strips.yBottom[i]) / 2f
+        cx[i + 1] = strips.centerX[i]
+        hw[i + 1] = strips.halfWidth[i]
+    }
+    ys[m - 1] = horizonY; cx[m - 1] = strips.centerX[n - 1]; hw[m - 1] = roadHalfWidth(0f, w)
+    fun quad(path: Path, k: Int, a0: Float, a1: Float) {
+        path.moveTo(cx[k] + a0 * hw[k], ys[k])
+        path.lineTo(cx[k] + a1 * hw[k], ys[k])
+        path.lineTo(cx[k + 1] + a1 * hw[k + 1], ys[k + 1])
+        path.lineTo(cx[k + 1] + a0 * hw[k + 1], ys[k + 1])
+        path.close()
+    }
+    fun bandOf(k: Int) = strips.band[(k - 1).coerceIn(0, n - 1)].toInt() == 1
+    val faint = 1f - bandBlur * 2f
+    p.reset()
+
+    // Grass: a soft gradient that lightens into the haze, with barely-there mowing bands.
+    val grass = lerp(ROAD_GRASS, city.haze, 0.08f)
+    drawRect(
+        brush = Brush.verticalGradient(
+            listOf(lerp(grass, city.haze, 0.25f), lerp(grass, ROAD_GRASS_DEEP, 0.25f)),
+            startY = horizonY,
+            endY = h,
+        ),
+        topLeft = Offset(0f, horizonY),
+        size = Size(w, h - horizonY),
+    )
+    for (k in 0 until m - 1) if (bandOf(k)) p.mow.addRect(Rect(0f, ys[k + 1], w, ys[k] + 0.5f))
+    drawPath(p.mow, Color.White.copy(alpha = 0.05f * faint))
+
+    // Curbs just outside the road edge.
+    for (k in 0 until m - 1) {
+        val path = if (bandOf(k)) p.curbA else p.curbB
+        quad(path, k, -1.12f, -1f); quad(path, k, 1f, 1.12f)
+    }
+    drawPath(p.curbA, lerp(CURB_A, CURB_B, bandBlur))
+    drawPath(p.curbB, lerp(CURB_B, CURB_A, bandBlur))
+
+    // Asphalt: one shape, a little lighter toward the horizon, with faint bands.
+    p.road.moveTo(cx[0] - hw[0], ys[0])
+    for (k in 1 until m) p.road.lineTo(cx[k] - hw[k], ys[k])
+    for (k in m - 1 downTo 0) p.road.lineTo(cx[k] + hw[k], ys[k])
+    p.road.close()
+    drawPath(
+        p.road,
+        Brush.verticalGradient(listOf(lerp(city.roadColor, city.haze, 0.35f), lerp(city.roadColor, Color.White, 0.06f)), startY = horizonY, endY = h),
+    )
+    for (k in 0 until m - 1) if (bandOf(k)) quad(p.sheen, k, -1f, 1f)
+    drawPath(p.sheen, Color.White.copy(alpha = 0.035f * faint))
+
+    // Solid white edge lines and lane dashes, all as continuous quads.
+    for (k in 0 until m - 1) {
+        quad(p.edges, k, -0.97f, -0.94f); quad(p.edges, k, 0.94f, 0.97f)
+        val depth = strips.dz[(k - 1).coerceIn(0, n - 1)]
+        val phase = (cameraZ + depth) / DASH_PERIOD
+        val on = phase - floor(phase) < DASH_FRACTION
+        for (d in 1 until HW_LANE_COUNT) {
+            val a = -1f + HW_LANE_SPACING * d
+            if (depth > DASH_FADE_DISTANCE) quad(p.farLines, k, a - 0.015f, a + 0.015f)
+            else {
+                if (on) quad(p.dashes, k, a - 0.02f, a + 0.02f)
+                if (dashBlur > 0f) quad(p.blurred, k, a - 0.02f, a + 0.02f)
+            }
+        }
+    }
+    drawPath(p.edges, Color.White.copy(alpha = 0.85f))
+    drawPath(p.farLines, city.roadLineColor.copy(alpha = 0.35f))
+    if (dashBlur > 0f) drawPath(p.blurred, city.roadLineColor.copy(alpha = 0.9f * DASH_FRACTION * dashBlur))
+    drawPath(p.dashes, city.roadLineColor.copy(alpha = 0.9f * (1f - dashBlur)))
 }
 
 /** Draws a rear-view sprite bottom-anchored at [bottomY]; the height follows the image's own aspect. */
