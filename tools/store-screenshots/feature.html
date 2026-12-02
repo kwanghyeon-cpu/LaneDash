@@ -67,20 +67,20 @@ function card(lang) {
   g.addColorStop(0, 'rgba(36,22,74,1)'); g.addColorStop(1, 'rgba(36,22,74,0)');
   ctx.fillStyle = g; ctx.fillRect(dx - 1, 0, 202, H);
 
-  // Title block (inside Google's safe area: away from the edges).
+  // Title block, kept 100px+ from the left edge: Play crops banners to 16:9 cards (about 68px off each side).
   ctx.textAlign = 'left';
   ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 6;
   ctx.fillStyle = '#FFC93C'; ctx.font = '900 104px Pretendard';
-  ctx.fillText('LANE', 64, 190); ctx.fillText('DASH', 64, 292);
+  ctx.fillText('LANE', 112, 190); ctx.fillText('DASH', 112, 292);
   ctx.shadowColor = 'transparent';
   const tagline = lang === 'ko' ? '한 차선씩, 도시를 질주하세요' : 'Dash through the city, one lane at a time';
   let s = 30; do { ctx.font = `700 ${s}px Pretendard`; } while (ctx.measureText(tagline).width > 400 && --s > 18);
-  ctx.fillStyle = '#F4EFFF'; ctx.fillText(tagline, 66, 346);
+  ctx.fillStyle = '#F4EFFF'; ctx.fillText(tagline, 114, 346);
   // Small level chip under the tagline.
   const chip = lang === 'ko' ? 'LEVEL UP · 갈수록 빨라져요' : 'LEVEL UP · faster and faster';
   ctx.font = '800 22px Pretendard'; const cw = ctx.measureText(chip).width + 36;
-  rr(ctx, 64, 374, cw, 40, 20); ctx.fillStyle = '#FF3D8B'; ctx.fill();
-  ctx.fillStyle = '#fff'; ctx.fillText(chip, 82, 401);
+  rr(ctx, 112, 374, cw, 40, 20); ctx.fillStyle = '#FF3D8B'; ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.fillText(chip, 130, 401);
   return c;
 }
 
