@@ -2,7 +2,7 @@
 
 [English version below](#lane-dash-privacy-policy-english)
 
-**시행일자: 2026-12-01** (최초 시행 2026-09-29, 영문 방침을 함께 실었습니다)
+**시행일자: 2026-12-10** (최초 시행 2026-09-29, 영문 방침을 함께 실었습니다)
 
 Lane Dash("본 앱")는 이용자의 개인정보를 소중히 여기며, 아래와 같이 최소한의 정보만 수집·이용합니다.
 
@@ -38,7 +38,7 @@ Lane Dash("본 앱")는 이용자의 개인정보를 소중히 여기며, 아래
 - 리더보드 정보는 **Google Firebase(Firestore)** 서버에 저장되며, 별도 삭제 요청이 없는 한 계속 보관됩니다.
 - 위 1-2에 적은 광고 관련 정보는 광고 제공을 위해 Google AdMob과 공유됩니다. 그 외에는 위에 명시된 목적 외로 개인정보를 제3자에게 제공하지 않습니다.
 - 점수 공유하기 기능은 이용자가 직접 고른 앱으로 문구를 보내는 것이며, 본 앱이 별도로 정보를 수집하지 않습니다.
-- "함께 즐기면 좋은 게임" 안내: 같은 개발자가 만든 다른 게임을 보여 주기 위해, 하루에 한 번 공개된 게임 목록과 아이콘 그림을 GitHub Pages(kwanghyeon-cpu.github.io)에서 내려받습니다. 이때 이용자 정보는 보내지 않으며, 일반적인 인터넷 접속처럼 접속 IP 주소 등 기술 정보가 GitHub 서버에 전달될 수 있습니다. 목록에서 게임을 누르면 Google Play 스토어나 해당 게임의 웹 페이지가 열립니다.
+- "함께 즐기면 좋은 게임" 안내: 같은 개발자가 만든 다른 게임을 보여 주기 위해, 하루에 한 번 공개된 게임 목록과 아이콘 그림을 GitHub Pages(khcompany.app)에서 내려받습니다. 이때 이용자 정보는 보내지 않으며, 일반적인 인터넷 접속처럼 접속 IP 주소 등 기술 정보가 GitHub 서버에 전달될 수 있습니다. 목록에서 게임을 누르면 Google Play 스토어나 해당 게임의 웹 페이지가 열립니다.
 - 사용된 제3자 서비스: Google Firebase, Google AdMob, GitHub Pages(게임 목록 제공)
 
 ## 4. 이용자의 권리
@@ -58,7 +58,7 @@ Lane Dash("본 앱")는 이용자의 개인정보를 소중히 여기며, 아래
 
 # Lane Dash Privacy Policy (English)
 
-**Effective date: 2026-12-01** (first effective 2026-09-29; English version added)
+**Effective date: 2026-12-10** (first effective 2026-09-29; English version added)
 
 Lane Dash ("the app") collects only the minimum information described below. If this English version and the Korean version above differ, the Korean version prevails.
 
@@ -94,7 +94,7 @@ Players in the European Economic Area, the UK and Switzerland are first asked fo
 - Leaderboard entries are stored on **Google Firebase (Firestore)** servers and kept until you ask us to delete them.
 - The advertising information in 1-2 is shared with Google AdMob to provide ads. We do not otherwise share personal information with third parties.
 - "Share" sends a message to an app you choose; the app collects nothing in the process.
-- "More games to try": to show other games by the same developer, the app downloads a public list of games and their icons from GitHub Pages (kwanghyeon-cpu.github.io) once a day. No information about you is sent, but, as with any internet request, technical information such as your IP address may reach GitHub's servers. Tapping a game opens Google Play or that game's web page.
+- "More games to try": to show other games by the same developer, the app downloads a public list of games and their icons from GitHub Pages (khcompany.app) once a day. No information about you is sent, but, as with any internet request, technical information such as your IP address may reach GitHub's servers. Tapping a game opens Google Play or that game's web page.
 - Third-party services used: Google Firebase, Google AdMob, GitHub Pages (game list)
 
 ## 4. Your rights

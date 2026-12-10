@@ -1,8 +1,8 @@
-// "함께 즐기면 좋은 게임": KH Company's shared sibling-app list (kwanghyeon-cpu.github.io/related-apps.json).
+// "함께 즐기면 좋은 게임": KH Company's shared sibling-app list (khcompany.app/related-apps.json).
 // Same rules as app/.../related/RelatedApps.kt. Fetched at most once a day; when that fails, the last copy
 // kept in this browser, then the copy shipped next to index.html. Only a public file is requested.
 const RELATED_SELF_ID = 'lanedash';
-const RELATED_LIST_URL = 'https://kwanghyeon-cpu.github.io/related-apps.json';
+const RELATED_LIST_URL = 'https://khcompany.app/related-apps.json';
 const RELATED_BUNDLED_URL = 'related-apps.json';
 const RELATED_CACHE_KEY = 'lane_dash_related_apps';
 const RELATED_REFRESH_MS = 24 * 60 * 60 * 1000;

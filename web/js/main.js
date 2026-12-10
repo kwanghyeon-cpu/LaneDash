@@ -72,7 +72,7 @@ function vibrateFor(event) {
 }
 
 // Share links — keep in sync with GameUi.kt.
-const WEB_PLAY_URL = 'https://kwanghyeon-cpu.github.io/LaneDash/web/';
+const WEB_PLAY_URL = 'https://khcompany.app/LaneDash/web/';
 const STORE_URL = 'https://play.google.com/store/apps/details?id=com.khcompany.lanedash';
 
 // Completed runs today (resets at local midnight), shown on the game-over card.

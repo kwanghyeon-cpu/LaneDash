@@ -3,7 +3,7 @@ package com.khcompany.lanedash.related
 import org.json.JSONObject
 
 /**
- * "함께 즐기면 좋은 게임": KH Company's shared sibling-app list (kwanghyeon-cpu.github.io/related-apps.json),
+ * "함께 즐기면 좋은 게임": KH Company's shared sibling-app list (khcompany.app/related-apps.json),
  * shared by every app and kept in the portfolio repo. Pure rules live here; fetching and opening are in
  * [RelatedAppsRepository]. The web build follows the same rules in web/js/related.js.
  */
@@ -37,7 +37,7 @@ sealed interface RelatedLink {
 
 object RelatedApps {
     const val SELF_ID = "lanedash"
-    const val LIST_URL = "https://kwanghyeon-cpu.github.io/related-apps.json"
+    const val LIST_URL = "https://khcompany.app/related-apps.json"
     const val REFRESH_INTERVAL_MS = 24L * 60 * 60 * 1000
 
     fun parse(json: String): RelatedCatalog {

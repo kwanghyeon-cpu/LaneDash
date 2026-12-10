@@ -91,6 +91,7 @@ Crashed just short of a record? Watch an ad and keep going from where you were.
 ---
 ## 다음 버전 올릴 때 할 일
 
+- [ ] 주소 바꾸기(회사 도메인 khcompany.app, 2026-12-10부터): 스토어 등록정보 → 개인정보처리방침 `https://khcompany.app/LaneDash/privacy-policy`, 웹사이트 `https://khcompany.app/LaneDash/web/`. 옛 github.io 주소도 301로 넘어가니 급하지 않다.
 - [ ] 새 그래픽 이미지 업로드: 스토어 등록정보 → 그래픽 이미지(1024×500)를 `store-assets/feature-graphic-3.2/feature_ko.png`(한국어)·`feature_en.png`(영어)로 바꾼다. 제목을 왼쪽 끝에서 100px 넘게 떨어뜨려 Play의 16:9 카드에서 잘리지 않게 고친 판이다.
 
 ---

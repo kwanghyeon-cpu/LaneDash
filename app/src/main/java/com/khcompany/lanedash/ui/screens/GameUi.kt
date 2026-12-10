@@ -33,7 +33,7 @@ import com.khcompany.lanedash.R
 import com.khcompany.lanedash.ui.components.GameIcon
 import com.khcompany.lanedash.ui.components.vector
 
-private const val WEB_PLAY_URL = "https://kwanghyeon-cpu.github.io/LaneDash/web/"
+private const val WEB_PLAY_URL = "https://khcompany.app/LaneDash/web/"
 private const val STORE_URL = "https://play.google.com/store/apps/details?id=com.khcompany.lanedash"
 
 internal fun shareScore(context: Context, score: Int, best: Int, cityName: String) {
