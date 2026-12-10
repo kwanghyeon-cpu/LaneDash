@@ -6,7 +6,7 @@ Android 앱(Kotlin, Jetpack Compose)과 웹 버전(HTML5/JS)이 같은 엔진 �
 
 - 패키지 `com.khcompany.lanedash`, Google Play 출시 중. 버전은 `app/build.gradle.kts`(현재 3.2.1, versionCode 28)
 - GitHub 공개 저장소 `kwanghyeon-cpu/LaneDash`, 웹은 master의 `web/`가 GitHub Pages로 자동 배포된다:
-  https://kwanghyeon-cpu.github.io/LaneDash/web/
+  https://khcompany.app/LaneDash/web/
 - 3.0부터 클래식(가로) 모드는 없앴다. 하이웨이 한 가지 모드뿐이다.
 - 이 앱을 복제한 별도 게임 "요리조리 런"(`C:\Users\innocean\AndroidStudioProjects\YorijoriRun`)이 있다. **이 저장소에서는 그 게임을 건드리지 않는다.**
 
@@ -26,7 +26,7 @@ Android 앱(Kotlin, Jetpack Compose)과 웹 버전(HTML5/JS)이 같은 엔진 �
   화면 문구를 코드에 직접 쓰지 않는다. 문구를 바꾸면 영어·한국어와 앱·웹을 같이 고친다(`StringsParityTest`, 웹 테스트가 키를 맞춰 본다).
   형제 앱은 `name_en`이 있는 앱만 영어 화면에 나온다.
 - 광고 동의(GDPR): `ads/AdManager.kt`가 시작할 때 Google UMP로 동의를 받고, 받을 수 있을 때만 광고 SDK를 켠다. 문구는 AdMob 콘솔 → 개인정보 보호 및 메시지에서 관리. EEA·영국 등에서는 일시정지 화면에 "광고 개인정보 설정" 버튼이 나온다.
-- 형제 앱 홍보("함께 즐기면 좋은 게임"): 공용 목록 https://kwanghyeon-cpu.github.io/related-apps.json(관리는 포트폴리오 저장소)을 하루 한 번 받고, 실패하면 기본 사본(`app/src/main/assets/related-apps.json` = `web/related-apps.json`, 두 사본은 같아야 함)을 쓴다.
+- 형제 앱 홍보("함께 즐기면 좋은 게임"): 공용 목록 https://khcompany.app/related-apps.json(관리는 포트폴리오 저장소)을 하루 한 번 받고, 실패하면 기본 사본(`app/src/main/assets/related-apps.json` = `web/related-apps.json`, 두 사본은 같아야 함)을 쓴다.
   `related/RelatedApps*.kt` ↔ `web/js/related.js`. 순위표 화면 카드, 게임오버 한 줄, 웹 타이틀 아래 링크. 형제 앱 package는 `AndroidManifest.xml`의 `<queries>`에도 넣는다.
 
 ## 계정·외부 연결 (값 바꾸지 말 것)
@@ -34,7 +34,7 @@ Android 앱(Kotlin, Jetpack Compose)과 웹 버전(HTML5/JS)이 같은 엔진 �
 - Firebase 프로젝트 `lanedash-2cc5d`. 순위표 컬렉션 `scores_highway`(옛 클래식 `scores` 규칙도 구버전 앱 때문에 남겨 둠). 규칙은 `firestore.rules`.
 - `app/google-services.json`, `keystore.properties`, `keystore/`는 로컬 전용(gitignore). 저장소가 공개라 절대 커밋하지 않는다.
 - AdMob: `AndroidManifest.xml`의 앱 ID와 `ads/AdManager.kt`의 실제 광고 단위 ID. 디버그 빌드는 Google 샘플 ID를 쓴다.
-- 개인정보처리방침: `privacy-policy.md`(공개 주소 https://kwanghyeon-cpu.github.io/LaneDash/privacy-policy, 스토어에 등록된 주소).
+- 개인정보처리방침: `privacy-policy.md`(공개 주소 https://khcompany.app/LaneDash/privacy-policy. 스토어에는 아직 옛 github.io 주소가 등록돼 있고 301로 넘어온다).
   **수집하는 정보나 제3자 서비스(SDK·Firebase 사용 범위 등)가 바뀌면 이 문서와 시행일자를 함께 고친다.**
 
 ## 검증
