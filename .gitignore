@@ -21,3 +21,9 @@ local.properties
 
 # Release bundles copied out of app/build (see CLAUDE.md, release steps)
 /releases/
+
+# Local-only: blog drafts, card news, local preview config (see CLAUDE.md)
+/blog/
+/blog-*.zip
+/store-assets/instagram*/
+/.claude/
