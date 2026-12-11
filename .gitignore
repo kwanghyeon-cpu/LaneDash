@@ -24,3 +24,9 @@ local.properties
 
 # Firestore emulator log (tools/rules-test)
 firestore-debug.log
+
+# Local-only: blog drafts, card news, local preview config (see CLAUDE.md)
+/blog/
+/blog-*.zip
+/store-assets/instagram*/
+/.claude/
