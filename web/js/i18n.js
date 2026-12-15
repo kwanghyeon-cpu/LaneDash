@@ -11,6 +11,9 @@ const STRINGS = {
   en: {
     home_tagline: 'Dash through the city, one lane at a time',
     home_change_ride: 'Change city & car',
+    daily_goal: "Today's goal: {0}", goal_score: 'score {0} in one run', goal_survive: 'survive {0} seconds',
+    goal_near_miss: '{0} near misses in one run', goal_fuel: '{0} fuel cans in one run', goal_plays: 'play {0} runs',
+    goal_done: "Today's goal complete!", streak_days: '{0} days in a row',
     city_select_title: 'Choose a city',
     city_select_next: 'Next: choose a car',
     city_seoul: 'Seoul', city_tokyo: 'Tokyo', city_newyork: 'New York', city_paris: 'Paris',
@@ -39,6 +42,9 @@ const STRINGS = {
   ko: {
     home_tagline: '한 차선씩, 도시를 질주하세요',
     home_change_ride: '도시·자동차 바꾸기',
+    daily_goal: '오늘의 목표: {0}', goal_score: '한 판에 {0}점', goal_survive: '{0}초 버티기',
+    goal_near_miss: '한 판에 근접 회피 {0}번', goal_fuel: '한 판에 연료통 {0}개', goal_plays: '{0}판 달리기',
+    goal_done: '오늘의 목표 달성!', streak_days: '{0}일 연속 출석',
     city_select_title: '도시 선택',
     city_select_next: '다음: 자동차 선택',
     city_seoul: '서울', city_tokyo: '도쿄', city_newyork: '뉴욕', city_paris: '파리',

@@ -22,6 +22,8 @@ Android 앱(Kotlin, Jetpack Compose)과 웹 버전(HTML5/JS)이 같은 엔진 �
   + 후반 `late`(`LATE_START_SECONDS`부터 밀도·정지 장애물·게이트·연료 소모 증가, 간격도 `LATE_GAP_EXTRA`만큼 더 좁아짐). `MAX_SPEED`는 효과용 기준 속도일 뿐 상한이 아니다.
   장애물은 공정성 규칙(`requiredGapSeconds`)과 레인 분산(`obstacleLaneOrder`, 같은 레인 추가 간격)을 지켜 생성된다.
 - 아이템: 연료통, 방어막(6초), 자석(8초). 근접 회피 보너스. 게임오버 전면광고(10판마다), 보상형 "광고 보고 계속하기"(판당 1회).
+- 오늘의 목표·연속 출석: `game/DailyGoals.kt` ↔ `web/js/daily.js`(날짜마다 목표 5가지 중 하나, 같은 날 앱·웹 같은 목표). 홈 화면과 게임오버에 표시. 목표 수치를 바꾸면 양쪽 테스트를 같이 맞춘다.
+- 첫 판에서 고른 도시·자동차를 기억해 다음부터 PLAY가 바로 출발한다(홈의 "도시·자동차 바꾸기"로 다시 고름). 인앱 리뷰는 새 최고 기록 때만(`review/ReviewPrompter.kt`, 8판 이상·60일 간격·광고 직후 제외).
 - 언어: 휴대폰·브라우저 언어가 한국어면 한국어, 그 외는 영어(3.1.0부터). 앱은 `res/values/strings.xml`(영어 기본)·`values-ko`, 웹은 `web/js/i18n.js`(`?lang=en|ko`로 강제).
   화면 문구를 코드에 직접 쓰지 않는다. 문구를 바꾸면 영어·한국어와 앱·웹을 같이 고친다(`StringsParityTest`, 웹 테스트가 키를 맞춰 본다).
   형제 앱은 `name_en`이 있는 앱만 영어 화면에 나온다.

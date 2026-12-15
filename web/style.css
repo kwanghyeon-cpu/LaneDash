@@ -211,6 +211,13 @@ html, body {
 .gameover-stat { color: rgba(244,239,255,0.75); margin: 2px 0 0; font-size: 13px; }
 .gameover-stat:empty { display: none; }
 .gameover-top { color: var(--secondary); }
+/* Today's goal and the streak (home and game over). */
+.goal-line { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0; }
+.goal-line:empty { display: none; }
+.gameover-stat.goal-line { justify-content: flex-start; margin-bottom: 2px; }
+.goal-line.just-done { color: var(--primary); font-weight: bold; }
+.home-daily { margin: -12px 0 0; padding: 8px 14px; border-radius: 14px; background: rgba(18,11,34,0.62); font-size: 14px; line-height: 1.5; }
+.streak-line { color: var(--secondary); margin-top: 2px; }
 
 .hud-left { display: flex; flex-direction: column; gap: 4px; }
 .hud-powerup { font-size: 14px; font-weight: bold; }

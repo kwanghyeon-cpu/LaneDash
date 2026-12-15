@@ -90,6 +90,59 @@ function todayKey() {
   return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
 }
 
+// Today's goal and the play streak (rules in daily.js, same as DailyGoals.kt).
+const DAILY_KEY = 'lane_dash_daily';
+
+function loadDailyState() {
+  try {
+    return { ...EMPTY_DAILY, ...JSON.parse(localStorage.getItem(DAILY_KEY) || '{}') };
+  } catch (e) {
+    return { ...EMPTY_DAILY };
+  }
+}
+let dailyState = loadDailyState();
+
+/** Fills a goal line: "Today's goal: score 600 in one run  320/600", or "Today's goal complete!". */
+function renderGoalLine(el, view, justDone) {
+  const icon = document.createElement('span');
+  icon.dataset.icon = view.done ? 'checkCircle' : 'flag';
+  const text = document.createElement('span');
+  text.textContent = view.done
+    ? t('goal_done')
+    : `${t('daily_goal', t('goal_' + view.goal.kind.toLowerCase(), view.goal.target))}  ${Math.min(view.progress, view.goal.target)}/${view.goal.target}`;
+  el.replaceChildren(icon, text);
+  hydrateIcons(el);
+  el.classList.toggle('just-done', !!justDone);
+}
+
+function refreshHomeDaily() {
+  const view = dailyView(dailyState, localEpochDay());
+  renderGoalLine(document.getElementById('home-goal'), view, false);
+  const streakEl = document.getElementById('home-streak');
+  if (view.streak >= 2) {
+    streakEl.innerHTML = '<span data-icon="flame"></span>';
+    streakEl.append(t('streak_days', view.streak));
+    hydrateIcons(streakEl);
+  } else {
+    streakEl.replaceChildren();
+  }
+}
+
+/** Call at every game over, after the run is counted for today. */
+function recordDailyGoal(playsToday) {
+  const today = localEpochDay();
+  const r = recordDailyRun(dailyState, today, {
+    score: engine.score,
+    seconds: Math.floor(engine.elapsedSeconds),
+    nearMisses: engine.nearMissCount,
+    fuel: engine.fuelCollected,
+    playsToday,
+  });
+  dailyState = r.state;
+  localStorage.setItem(DAILY_KEY, JSON.stringify(dailyState));
+  renderGoalLine(document.getElementById('gameover-goal'), dailyView(dailyState, today), r.justDone);
+}
+
 function recordPlayAndGetToday() {
   const today = todayKey();
   const count = (localStorage.getItem(PLAYS_DAY_KEY) === today ? Number(localStorage.getItem(PLAYS_TODAY_KEY) || 0) : 0) + 1;
@@ -156,6 +209,7 @@ sfxVolumeInput.addEventListener('input', () => {
 function refreshHomeBest() {
   document.getElementById('home-best').textContent = state.highScore > 0 ? `BEST  ${state.highScore}` : '';
   document.getElementById('btn-change-ride').classList.toggle('hidden', !state.hasSavedRide);
+  refreshHomeDaily();
 }
 
 // First time: pick a city and car. After that PLAY drives off with the saved ones.
@@ -382,7 +436,9 @@ function showGameOver() {
     engine.score >= state.highScore ? 'NEW BEST!' : `BEST ${state.highScore}`;
   document.getElementById('gameover-stats').textContent =
     t('gameover_stats', Math.floor(engine.elapsedSeconds), engine.nearMissCount, engine.fuelCollected);
-  document.getElementById('gameover-plays').textContent = t('gameover_plays_today', recordPlayAndGetToday());
+  const playsToday = recordPlayAndGetToday();
+  document.getElementById('gameover-plays').textContent = t('gameover_plays_today', playsToday);
+  recordDailyGoal(playsToday);
   document.getElementById('gameover-top').textContent = '';
 
   const qualifyBlock = document.getElementById('gameover-qualify');

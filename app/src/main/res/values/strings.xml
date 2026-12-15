@@ -5,6 +5,15 @@
     <string name="home_tagline">Dash through the city, one lane at a time</string>
     <string name="home_change_ride">Change city &amp; car</string>
 
+    <string name="daily_goal">Today\'s goal: %1$s</string>
+    <string name="goal_score">score %1$d in one run</string>
+    <string name="goal_survive">survive %1$d seconds</string>
+    <string name="goal_near_miss">%1$d near misses in one run</string>
+    <string name="goal_fuel">%1$d fuel cans in one run</string>
+    <string name="goal_plays">play %1$d runs</string>
+    <string name="goal_done">Today\'s goal complete!</string>
+    <string name="streak_days">%1$d days in a row</string>
+
     <string name="city_select_title">Choose a city</string>
     <string name="city_select_next">Next: choose a car</string>
     <string name="city_seoul">Seoul</string>

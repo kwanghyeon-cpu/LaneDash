@@ -32,7 +32,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <!-- Pinned: an unpinned @latest could change the font (or break) under a live game without notice. -->
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" />
-<link rel="stylesheet" href="style.css?v=24" />
+<link rel="stylesheet" href="style.css?v=25" />
 </head>
 <body>
 
@@ -45,6 +45,10 @@
       <div class="home-content">
         <h1 class="title">LANE<br/>DASH</h1>
         <p class="subtitle" data-i18n="home_tagline">한 차선씩, 도시를 질주하세요</p>
+        <div id="home-daily" class="home-daily">
+          <p id="home-goal" class="goal-line"></p>
+          <p id="home-streak" class="goal-line streak-line"></p>
+        </div>
         <p id="home-best" class="best-text"></p>
         <button id="btn-play" class="btn btn-primary btn-big">PLAY</button>
         <button id="btn-change-ride" class="btn btn-secondary change-ride-btn hidden" data-i18n="home_change_ride">도시·자동차 바꾸기</button>
@@ -119,6 +123,7 @@
             <p id="gameover-best" class="gameover-best"></p>
             <p id="gameover-stats" class="gameover-stat"></p>
             <p id="gameover-plays" class="gameover-stat"></p>
+            <p id="gameover-goal" class="gameover-stat goal-line"></p>
             <p id="gameover-top" class="gameover-stat gameover-top"></p>
           </div>
           <div class="overlay-col overlay-col-actions">
@@ -176,9 +181,10 @@
 
   </div>
 
-  <script src="js/i18n.js?v=3"></script>
+  <script src="js/i18n.js?v=4"></script>
   <script src="js/catalog.js?v=16"></script>
-  <script src="js/icons.js?v=3"></script>
+  <script src="js/icons.js?v=4"></script>
+  <script src="js/daily.js?v=1"></script>
   <!-- Same Firebase project as the Android app (lanedash-2cc5d), so scores set here land
        in the same shared "scores" collection / leaderboard. -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -189,6 +195,6 @@
   <script src="js/highway-engine.js?v=20"></script>
   <script src="js/highway-render.js?v=20"></script>
   <script src="js/related.js?v=4"></script>
-  <script src="js/main.js?v=30"></script>
+  <script src="js/main.js?v=31"></script>
 </body>
 </html>

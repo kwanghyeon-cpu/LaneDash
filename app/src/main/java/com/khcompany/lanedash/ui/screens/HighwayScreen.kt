@@ -79,6 +79,7 @@ import com.khcompany.lanedash.ui.components.drawFuelCanItem
 import com.khcompany.lanedash.ui.components.SHIELD_ITEM_COLOR
 import com.khcompany.lanedash.ui.components.MAGNET_ITEM_COLOR
 import com.khcompany.lanedash.game.ItemType
+import com.khcompany.lanedash.game.DailyView
 import com.khcompany.lanedash.game.GameOverReason
 import com.khcompany.lanedash.ui.components.RelatedAppLine
 import com.khcompany.lanedash.ui.components.rememberRelatedApps
@@ -161,6 +162,9 @@ fun HighwayScreen(
     onScoreFinal: (Int) -> Unit,
     onGameOverAndShouldShowInterstitial: () -> Boolean,
     onMaybeAskReview: (activity: android.app.Activity, newBest: Boolean) -> Unit,
+    onRecordRun: (score: Int, seconds: Int, nearMisses: Int, fuel: Int) -> Unit,
+    daily: DailyView,
+    goalJustDone: Boolean,
     leaderboardRepository: LeaderboardRepository,
     onSubmitScore: (name: String) -> Unit,
     onViewLeaderboard: () -> Unit,
@@ -238,6 +242,8 @@ fun HighwayScreen(
                 // Never on top of an ad: the Play review card only ever follows a new best (see ReviewPolicy).
                 onMaybeAskReview(activity, newBest)
             }
+            // After the run is counted for today, so a "play 3 runs" goal sees this one.
+            onRecordRun(engine.score, engine.elapsedSeconds.toInt(), engine.nearMissCount, engine.fuelCollected)
         }
     }
 
@@ -531,7 +537,17 @@ fun HighwayScreen(
                     text = stringResource(R.string.gameover_plays_today, playsToday),
                     style = MaterialTheme.typography.bodyLarge.copy(fontSize = 13.sp),
                     color = statColor,
-                    modifier = Modifier.padding(bottom = 14.dp),
+                )
+                // Today's goal: highlighted on the run that just met it.
+                DailyGoalLine(
+                    view = daily,
+                    color = statColor,
+                    doneColor = if (goalJustDone) MaterialTheme.colorScheme.primary else statColor,
+                    style = MaterialTheme.typography.bodyLarge.copy(
+                        fontSize = 13.sp,
+                        fontWeight = if (goalJustDone) FontWeight.Bold else FontWeight.Normal,
+                    ),
+                    modifier = Modifier.padding(top = 2.dp, bottom = 14.dp),
                 )
                 var continueRequested by remember { mutableStateOf(false) }
                 if (!engine.usedContinue && adManager.isRewardedReady && !continueRequested) {

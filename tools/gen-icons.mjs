@@ -31,6 +31,9 @@ const ICONS = [
   ['PLAY_CIRCLE', 'playCircle', 'play-circle-fill'],
   ['SNEAKER', 'sneaker', 'sneaker-move-fill'],
   ['OPEN_EXTERNAL', 'openExternal', 'arrow-square-out-fill'],
+  ['FLAG', 'flag', 'flag-fill'],
+  ['FLAME', 'flame', 'fire-fill'],
+  ['CHECK_CIRCLE', 'checkCircle', 'check-circle-fill'],
 ];
 
 const j = await (await fetch(`https://api.iconify.design/ph.json?icons=${ICONS.map((i) => i[2]).join(',')}`)).json();

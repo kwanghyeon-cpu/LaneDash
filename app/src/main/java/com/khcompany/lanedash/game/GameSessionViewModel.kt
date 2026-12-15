@@ -9,6 +9,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import java.text.SimpleDateFormat
+import java.time.LocalDate
 import java.util.Date
 import java.util.Locale
 import kotlinx.coroutines.launch
@@ -22,6 +23,10 @@ private const val KEY_PLAYS_DAY = "plays_day"
 private const val KEY_PLAYS_TODAY = "plays_today"
 private const val KEY_CITY = "last_city"
 private const val KEY_CAR = "last_car"
+private const val KEY_DAILY_DAY = "daily_day"
+private const val KEY_DAILY_BEST = "daily_best"
+private const val KEY_STREAK_DAY = "streak_day"
+private const val KEY_STREAK = "streak"
 
 /** Show the game-over interstitial roughly this often, not on every single run. */
 private const val INTERSTITIAL_EVERY_N_GAMES = 10
@@ -90,6 +95,8 @@ class GameSessionViewModel(application: Application) : AndroidViewModel(applicat
     /** Call once per completed run. Returns true on every [INTERSTITIAL_EVERY_N_GAMES]th game. */
     fun onGameOverAndShouldShowInterstitial(): Boolean {
         gamesPlayed += 1
+        // The app can stay open past midnight: start a new day's count then.
+        if (prefs.getString(KEY_PLAYS_DAY, null) != todayKey()) playsToday = 0
         playsToday += 1
         prefs.edit()
             .putInt(KEY_GAMES_PLAYED, gamesPlayed)
@@ -97,6 +104,41 @@ class GameSessionViewModel(application: Application) : AndroidViewModel(applicat
             .putInt(KEY_PLAYS_TODAY, playsToday)
             .apply()
         return gamesPlayed % INTERSTITIAL_EVERY_N_GAMES == 0
+    }
+
+    private var dailyState = DailyState(
+        day = prefs.getLong(KEY_DAILY_DAY, -1L),
+        best = prefs.getInt(KEY_DAILY_BEST, 0),
+        streakDay = prefs.getLong(KEY_STREAK_DAY, -1L),
+        streak = prefs.getInt(KEY_STREAK, 0),
+    )
+
+    /** Today's goal, progress toward it and the play streak (see DailyGoals). */
+    var daily by mutableStateOf(DailyGoals.view(dailyState, LocalDate.now().toEpochDay()))
+        private set
+
+    /** True right after the run that met today's goal, for the game-over line. */
+    var goalJustDone by mutableStateOf(false)
+        private set
+
+    /** Re-reads the day (the home screen can stay open past midnight). */
+    fun refreshDaily() {
+        daily = DailyGoals.view(dailyState, LocalDate.now().toEpochDay())
+    }
+
+    /** Call at every game over, after [onGameOverAndShouldShowInterstitial] has counted the run. */
+    fun recordRun(score: Int, seconds: Int, nearMisses: Int, fuel: Int) {
+        val today = LocalDate.now().toEpochDay()
+        val (state, justDone) = DailyGoals.record(dailyState, today, RunStats(score, seconds, nearMisses, fuel, playsToday))
+        dailyState = state
+        prefs.edit()
+            .putLong(KEY_DAILY_DAY, state.day)
+            .putInt(KEY_DAILY_BEST, state.best)
+            .putLong(KEY_STREAK_DAY, state.streakDay)
+            .putInt(KEY_STREAK, state.streak)
+            .apply()
+        daily = DailyGoals.view(state, today)
+        goalJustDone = justDone
     }
 
     fun submitToLeaderboard(name: String, onDone: () -> Unit) {

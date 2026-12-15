@@ -32,6 +32,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.khcompany.lanedash.R
+import com.khcompany.lanedash.game.DailyView
 
 /** Dark translucent plate behind small text so it stays legible over the busy scene. */
 private val PillBackground = Color(0xFF120B22).copy(alpha = 0.62f)
@@ -41,7 +42,7 @@ private val PillBackground = Color(0xFF120B22).copy(alpha = 0.62f)
  * road, and the player's car stays visible at the bottom.
  */
 @Composable
-fun HomeScreen(highScore: Int, onPlay: () -> Unit, onChangeRide: (() -> Unit)? = null) {
+fun HomeScreen(highScore: Int, onPlay: () -> Unit, onChangeRide: (() -> Unit)? = null, daily: DailyView? = null) {
     Box(modifier = Modifier.fillMaxSize()) {
         // Anchored to the bottom so the car (about 90% down) is never cropped; the picture keeps spare sky on top for the logo.
         Image(
@@ -93,6 +94,20 @@ fun HomeScreen(highScore: Int, onPlay: () -> Unit, onChangeRide: (() -> Unit)? =
                     .background(PillBackground, RoundedCornerShape(50))
                     .padding(horizontal = 16.dp, vertical = 6.dp),
             )
+            // Today's goal and the play streak.
+            if (daily != null) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier
+                        .padding(top = 10.dp)
+                        .background(PillBackground, RoundedCornerShape(14.dp))
+                        .padding(horizontal = 14.dp, vertical = 8.dp),
+                ) {
+                    val lineStyle = MaterialTheme.typography.bodyLarge.copy(fontSize = 14.sp)
+                    DailyGoalLine(daily, MaterialTheme.colorScheme.onBackground, MaterialTheme.colorScheme.primary, lineStyle)
+                    StreakLine(daily.streak, MaterialTheme.colorScheme.secondary, lineStyle, Modifier.padding(top = 4.dp))
+                }
+            }
             Spacer(modifier = Modifier.weight(0.40f))
             if (highScore > 0) {
                 Text(

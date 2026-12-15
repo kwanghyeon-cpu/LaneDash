@@ -708,3 +708,57 @@ test('Korean and English UI text cover the same keys and placeholders', () => {
   for (const text of Object.values(STRINGS.en)) assert.doesNotMatch(text, /[가-힣]/);
   assert.equal(t('gameover_plays_today', 3), 'Run #3 today');
 });
+
+// ---------- daily goals (web/js/daily.js; same cases as DailyGoalsTest.kt) ----------
+function loadDaily() {
+  const src = fs.readFileSync(path.join(jsDir, 'daily.js'), 'utf8');
+  const ctx = vm.createContext({ Math, Date });
+  vm.runInContext(src + '\n;globalThis.__api = { DAILY_GOALS, localEpochDay, goalForDay, dailyView, recordDailyRun, EMPTY_DAILY };', ctx);
+  return ctx.__api;
+}
+const daily = loadDaily();
+const DAY = 20437; // 2025-12-15
+const dailyRun = (o = {}) => ({ score: 0, seconds: 0, nearMisses: 0, fuel: 0, playsToday: 1, ...o });
+
+test('daily goals take turns by day', () => {
+  assert.deepEqual({ ...daily.goalForDay(0) }, { kind: 'SCORE', target: 600 });
+  assert.deepEqual({ ...daily.goalForDay(4) }, { kind: 'PLAYS', target: 3 });
+  assert.equal(daily.goalForDay(DAY), daily.goalForDay(DAY + daily.DAILY_GOALS.length));
+  assert.equal(daily.goalForDay(-1), daily.goalForDay(4));
+  assert.equal(daily.localEpochDay(new Date(2025, 11, 15, 23, 59)), DAY);
+});
+
+test('the best run counts and completes the goal once', () => {
+  let r = daily.recordDailyRun(daily.EMPTY_DAILY, 0, dailyRun({ score: 400 }));
+  assert.equal(r.justDone, false);
+  assert.equal(daily.dailyView(r.state, 0).progress, 400);
+  r = daily.recordDailyRun(r.state, 0, dailyRun({ score: 200 }));
+  assert.equal(r.state.best, 400);
+  r = daily.recordDailyRun(r.state, 0, dailyRun({ score: 650 }));
+  assert.equal(r.justDone, true);
+  assert.equal(daily.dailyView(r.state, 0).done, true);
+  r = daily.recordDailyRun(r.state, 0, dailyRun({ score: 900 }));
+  assert.equal(r.justDone, false);
+});
+
+test('the plays goal uses runs today; progress resets on a new day', () => {
+  const r = daily.recordDailyRun(daily.EMPTY_DAILY, 4, dailyRun({ playsToday: 3 }));
+  assert.equal(r.justDone, true);
+  const big = daily.recordDailyRun(daily.EMPTY_DAILY, DAY, dailyRun({ score: 5000, seconds: 99, nearMisses: 9, fuel: 9, playsToday: 9 }));
+  const tomorrow = daily.dailyView(big.state, DAY + 1);
+  assert.equal(tomorrow.progress, 0);
+  assert.equal(tomorrow.done, false);
+});
+
+test('the streak counts days in a row', () => {
+  let s = daily.recordDailyRun(daily.EMPTY_DAILY, DAY, dailyRun()).state;
+  assert.equal(daily.dailyView(s, DAY).streak, 1);
+  s = daily.recordDailyRun(s, DAY, dailyRun()).state;
+  assert.equal(s.streak, 1);
+  s = daily.recordDailyRun(s, DAY + 1, dailyRun()).state;
+  assert.equal(s.streak, 2);
+  assert.equal(daily.dailyView(s, DAY + 2).streak, 2);
+  assert.equal(daily.dailyView(s, DAY + 3).streak, 0);
+  s = daily.recordDailyRun(s, DAY + 3, dailyRun()).state;
+  assert.equal(s.streak, 1);
+});

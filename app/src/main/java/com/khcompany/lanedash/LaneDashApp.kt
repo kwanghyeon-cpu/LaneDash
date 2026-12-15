@@ -1,6 +1,7 @@
 package com.khcompany.lanedash
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -36,7 +37,9 @@ fun LaneDashApp(adManager: AdManager, modifier: Modifier = Modifier) {
 
     NavHost(navController = navController, startDestination = Routes.HOME, modifier = modifier) {
         composable(Routes.HOME) {
+            LaunchedEffect(Unit) { session.refreshDaily() }
             HomeScreen(
+                daily = session.daily,
                 highScore = session.highScore,
                 // First time: pick a city and car. After that PLAY drives off with the saved ones.
                 onPlay = { navController.navigate(if (session.hasSavedRide) Routes.GAME else Routes.CITIES) },
@@ -73,6 +76,9 @@ fun LaneDashApp(adManager: AdManager, modifier: Modifier = Modifier) {
                 adManager = adManager,
                 onScoreFinal = { session.reportScore(it) },
                 onGameOverAndShouldShowInterstitial = { session.onGameOverAndShouldShowInterstitial() },
+                onRecordRun = { score, seconds, nearMisses, fuel -> session.recordRun(score, seconds, nearMisses, fuel) },
+                daily = session.daily,
+                goalJustDone = session.goalJustDone,
                 onMaybeAskReview = { activity, newBest -> reviewPrompter.maybeAsk(activity, session.gamesPlayed, newBest) },
                 leaderboardRepository = session.leaderboardRepository,
                 onSubmitScore = { name ->
