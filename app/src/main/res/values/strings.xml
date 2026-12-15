@@ -3,6 +3,7 @@
 
     <!-- English is the default; Korean lives in values-ko. Keep both files in step (and web/js/i18n.js). -->
     <string name="home_tagline">Dash through the city, one lane at a time</string>
+    <string name="home_change_ride">Change city &amp; car</string>
 
     <string name="city_select_title">Choose a city</string>
     <string name="city_select_next">Next: choose a car</string>
@@ -30,6 +31,7 @@
     <string name="gameover_stats">Survived %1$ds · Near misses %2$d · Fuel %3$d</string>
     <string name="gameover_plays_today">Run #%1$d today</string>
     <string name="gameover_continue_ad">Watch an ad to continue</string>
+    <string name="gameover_run_again">Run again</string>
     <string name="leaderboard">Leaderboard</string>
     <string name="share">Share</string>
 

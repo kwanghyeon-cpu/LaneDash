@@ -78,6 +78,9 @@ html, body {
 .subtitle { color: var(--on-bg); margin: 0 0 24px; font-size: 16px; padding: 6px 16px; border-radius: 999px; background: rgba(18,11,34,0.62); }
 .best-text { color: var(--secondary); font-size: 18px; font-weight: bold; margin: auto 0 20px; padding: 8px 20px; border-radius: 16px; background: rgba(18,11,34,0.62); line-height: 1.5; }
 .best-text:empty { display: none; }
+/* Under PLAY once a city and car are saved (PLAY then skips the pickers). */
+.change-ride-btn { margin-top: 12px; padding: 8px 20px; font-size: 14px; letter-spacing: 0; background: rgba(18,11,34,0.62); }
+.change-ride-btn.hidden { display: none; }
 
 .btn {
   font-family: inherit;
@@ -249,6 +252,7 @@ html, body {
   padding: 12px 0;
   font-size: 15px;
 }
+.overlay-col-actions > .overlay-btn:first-child { margin-top: 0; }
 .overlay-btn-row { display: flex; gap: 8px; margin-top: 8px; }
 .overlay-btn-row .btn { flex: 1; padding: 12px 0; font-size: 15px; }
 

@@ -10,6 +10,7 @@ const LANG = (() => {
 const STRINGS = {
   en: {
     home_tagline: 'Dash through the city, one lane at a time',
+    home_change_ride: 'Change city & car',
     city_select_title: 'Choose a city',
     city_select_next: 'Next: choose a car',
     city_seoul: 'Seoul', city_tokyo: 'Tokyo', city_newyork: 'New York', city_paris: 'Paris',
@@ -21,7 +22,7 @@ const STRINGS = {
     pause_title: 'Paused', pause_resume: 'Resume', pause_restart: 'Restart',
     gameover_fuel_empty: 'Out of fuel', gameover_crash: 'Crashed',
     gameover_stats: 'Survived {0}s · Near misses {1} · Fuel {2}',
-    gameover_plays_today: 'Run #{0} today',
+    gameover_plays_today: 'Run #{0} today', gameover_run_again: 'Run again',
     rank_qualified: 'You made the TOP 10!', rank_name_hint: 'Your name', rank_submit: 'Submit',
     rank_submitting: 'Submitting…', rank_points_to_top10: '{0} more points to the TOP 10!',
     leaderboard: 'Leaderboard', share: 'Share', share_copied: 'Copied!',
@@ -37,6 +38,7 @@ const STRINGS = {
   },
   ko: {
     home_tagline: '한 차선씩, 도시를 질주하세요',
+    home_change_ride: '도시·자동차 바꾸기',
     city_select_title: '도시 선택',
     city_select_next: '다음: 자동차 선택',
     city_seoul: '서울', city_tokyo: '도쿄', city_newyork: '뉴욕', city_paris: '파리',
@@ -48,7 +50,7 @@ const STRINGS = {
     pause_title: '일시정지', pause_resume: '계속하기', pause_restart: '다시 시작',
     gameover_fuel_empty: '연료 소진', gameover_crash: '충돌 발생',
     gameover_stats: '생존 {0}초 · 근접 회피 {1}회 · 연료 {2}개',
-    gameover_plays_today: '오늘 {0}번째 판',
+    gameover_plays_today: '오늘 {0}번째 판', gameover_run_again: '다시 달리기',
     rank_qualified: 'TOP 10 진입!', rank_name_hint: '이름 입력', rank_submit: '등록하기',
     rank_submitting: '등록 중...', rank_points_to_top10: 'TOP 10까지 {0}점!',
     leaderboard: '순위표', share: '공유하기', share_copied: '복사됨!',

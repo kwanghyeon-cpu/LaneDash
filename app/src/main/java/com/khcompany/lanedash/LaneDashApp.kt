@@ -33,21 +33,30 @@ fun LaneDashApp(adManager: AdManager, modifier: Modifier = Modifier) {
         composable(Routes.HOME) {
             HomeScreen(
                 highScore = session.highScore,
-                onPlay = { navController.navigate(Routes.CITIES) },
+                // First time: pick a city and car. After that PLAY drives off with the saved ones.
+                onPlay = { navController.navigate(if (session.hasSavedRide) Routes.GAME else Routes.CITIES) },
+                onChangeRide = if (session.hasSavedRide) {
+                    { navController.navigate(Routes.CITIES) }
+                } else {
+                    null
+                },
             )
         }
         composable(Routes.CITIES) {
             CitySelectScreen(
                 selectedCityId = session.selectedCityId,
-                onSelect = { session.selectedCityId = it },
+                onSelect = { session.selectCity(it) },
                 onNext = { navController.navigate(Routes.CARS) },
             )
         }
         composable(Routes.CARS) {
             CarSelectScreen(
                 selectedCarId = session.selectedCarId,
-                onSelect = { session.selectedCarId = it },
-                onStart = { navController.navigate(Routes.GAME) },
+                onSelect = { session.selectCar(it) },
+                onStart = {
+                    session.saveRide()
+                    navController.navigate(Routes.GAME)
+                },
             )
         }
         composable(Routes.GAME) {

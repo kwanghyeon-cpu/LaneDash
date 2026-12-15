@@ -20,6 +20,8 @@ private const val KEY_HIGH_SCORE = "highway_high_score"
 private const val KEY_GAMES_PLAYED = "games_played"
 private const val KEY_PLAYS_DAY = "plays_day"
 private const val KEY_PLAYS_TODAY = "plays_today"
+private const val KEY_CITY = "last_city"
+private const val KEY_CAR = "last_car"
 
 /** Show the game-over interstitial roughly this often, not on every single run. */
 private const val INTERSTITIAL_EVERY_N_GAMES = 10
@@ -30,8 +32,29 @@ class GameSessionViewModel(application: Application) : AndroidViewModel(applicat
 
     val leaderboardRepository: LeaderboardRepository = FirestoreLeaderboardRepository()
 
-    var selectedCityId by mutableStateOf(GameCatalog.cities.first().id)
-    var selectedCarId by mutableStateOf(GameCatalog.cars.first().id)
+    // The last city and car are remembered, so after the first run PLAY goes straight to the road.
+    var selectedCityId by mutableStateOf(GameCatalog.cityById(prefs.getString(KEY_CITY, null)).id)
+        private set
+    var selectedCarId by mutableStateOf(GameCatalog.carById(prefs.getString(KEY_CAR, null)).id)
+        private set
+
+    /** True once the player has picked a city and car at least once (they're saved from then on). */
+    var hasSavedRide by mutableStateOf(prefs.contains(KEY_CITY) && prefs.contains(KEY_CAR))
+        private set
+
+    fun selectCity(id: String) {
+        selectedCityId = id
+    }
+
+    fun selectCar(id: String) {
+        selectedCarId = id
+    }
+
+    /** Call when a run starts from the car screen: remembers this city and car for next time. */
+    fun saveRide() {
+        prefs.edit().putString(KEY_CITY, selectedCityId).putString(KEY_CAR, selectedCarId).apply()
+        hasSavedRide = true
+    }
 
     var highScore by mutableIntStateOf(prefs.getInt(KEY_HIGH_SCORE, 0))
         private set

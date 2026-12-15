@@ -542,6 +542,15 @@ fun HighwayScreen(
                         ButtonLabel(GameIcon.PLAY_CIRCLE, stringResource(R.string.gameover_continue_ad))
                     }
                 }
+                // One tap back onto the road, same city and car: the first button under the score.
+                Button(
+                    onClick = { engine.start() },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 8.dp),
+                ) {
+                    ButtonLabel(GameIcon.RETRY, stringResource(R.string.gameover_run_again))
+                }
                 HighwayRankSection(
                     score = engine.score,
                     leaderboardRepository = leaderboardRepository,
@@ -566,15 +575,10 @@ fun HighwayScreen(
                 ) {
                     ButtonLabel(GameIcon.SHARE, stringResource(R.string.share), MaterialTheme.colorScheme.onBackground)
                 }
-                Button(onClick = { engine.start() }, modifier = Modifier.fillMaxWidth()) {
-                    ButtonLabel(GameIcon.RETRY, "RETRY")
-                }
                 Button(
                     onClick = onExit,
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.background),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 8.dp),
+                    modifier = Modifier.fillMaxWidth(),
                 ) {
                     ButtonLabel(GameIcon.HOME, "HOME", MaterialTheme.colorScheme.onBackground)
                 }

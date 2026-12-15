@@ -31,9 +31,15 @@ resizeAppFrame();
 
 const HIGH_SCORE_KEY = 'lane_dash_highway_high_score';
 
+// The last city and car are remembered, so after the first run PLAY goes straight to the road
+// (same as GameSessionViewModel.kt).
+const CITY_KEY = 'lane_dash_city';
+const CAR_KEY = 'lane_dash_car';
+
 const state = {
-  selectedCityId: CITIES[0].id,
-  selectedCarId: CARS[0].id,
+  selectedCityId: cityById(localStorage.getItem(CITY_KEY)).id,
+  selectedCarId: carById(localStorage.getItem(CAR_KEY)).id,
+  hasSavedRide: localStorage.getItem(CITY_KEY) !== null && localStorage.getItem(CAR_KEY) !== null,
   highScore: Number(localStorage.getItem(HIGH_SCORE_KEY) || 0),
 };
 
@@ -149,10 +155,18 @@ sfxVolumeInput.addEventListener('input', () => {
 // ---------- HOME ----------
 function refreshHomeBest() {
   document.getElementById('home-best').textContent = state.highScore > 0 ? `BEST  ${state.highScore}` : '';
+  document.getElementById('btn-change-ride').classList.toggle('hidden', !state.hasSavedRide);
 }
 
+// First time: pick a city and car. After that PLAY drives off with the saved ones.
 document.getElementById('btn-play').addEventListener('click', () => {
   audio.unlock();
+  if (state.hasSavedRide) startGame(); else showScreen('screen-city');
+});
+document.getElementById('btn-change-ride').addEventListener('click', () => {
+  audio.unlock();
+  buildCityGrid();
+  buildCarGrid();
   showScreen('screen-city');
 });
 
@@ -232,6 +246,9 @@ function buildCarGrid() {
 }
 
 document.getElementById('btn-car-start').addEventListener('click', () => {
+  localStorage.setItem(CITY_KEY, state.selectedCityId);
+  localStorage.setItem(CAR_KEY, state.selectedCarId);
+  state.hasSavedRide = true;
   startGame();
 });
 
@@ -522,6 +539,13 @@ window.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
     e.preventDefault();
     if (!e.repeat) engine.moveLane(1);
+    return;
+  }
+  // Game over: Enter or R runs again (not while typing a leaderboard name).
+  if (engine.status === 'GAME_OVER' && (e.key === 'Enter' || e.key === 'r' || e.key === 'R')
+      && document.activeElement !== document.getElementById('score-name-input')) {
+    e.preventDefault();
+    document.getElementById('btn-retry').click();
     return;
   }
   if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') {

@@ -1,5 +1,6 @@
 <resources>
     <string name="home_tagline">한 차선씩, 도시를 질주하세요</string>
+    <string name="home_change_ride">도시·자동차 바꾸기</string>
 
     <string name="city_select_title">도시 선택</string>
     <string name="city_select_next">다음: 자동차 선택</string>
@@ -27,6 +28,7 @@
     <string name="gameover_stats">생존 %1$d초 · 근접 회피 %2$d회 · 연료 %3$d개</string>
     <string name="gameover_plays_today">오늘 %1$d번째 판</string>
     <string name="gameover_continue_ad">광고 보고 계속하기</string>
+    <string name="gameover_run_again">다시 달리기</string>
     <string name="leaderboard">순위표</string>
     <string name="share">공유하기</string>
 

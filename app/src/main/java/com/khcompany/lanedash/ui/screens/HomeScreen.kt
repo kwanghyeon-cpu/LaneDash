@@ -15,6 +15,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAlignment
@@ -40,7 +41,7 @@ private val PillBackground = Color(0xFF120B22).copy(alpha = 0.62f)
  * road, and the player's car stays visible at the bottom.
  */
 @Composable
-fun HomeScreen(highScore: Int, onPlay: () -> Unit) {
+fun HomeScreen(highScore: Int, onPlay: () -> Unit, onChangeRide: (() -> Unit)? = null) {
     Box(modifier = Modifier.fillMaxSize()) {
         // Anchored to the bottom so the car (about 90% down) is never cropped; the picture keeps spare sky on top for the logo.
         Image(
@@ -119,6 +120,21 @@ fun HomeScreen(highScore: Int, onPlay: () -> Unit) {
                     fontWeight = FontWeight.Black,
                     color = MaterialTheme.colorScheme.onPrimary,
                 )
+            }
+            // Shown once a city and car are saved: PLAY skips the pickers, this goes back to them.
+            if (onChangeRide != null) {
+                TextButton(
+                    onClick = onChangeRide,
+                    modifier = Modifier
+                        .padding(top = 12.dp)
+                        .background(PillBackground, RoundedCornerShape(50)),
+                ) {
+                    Text(
+                        text = stringResource(R.string.home_change_ride),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onBackground,
+                    )
+                }
             }
             // The picture keeps the road above the car clear for the button; the car itself sits below it.
             Spacer(modifier = Modifier.weight(0.42f))
