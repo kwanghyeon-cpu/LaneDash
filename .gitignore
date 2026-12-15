@@ -21,3 +21,6 @@ local.properties
 
 # Release bundles copied out of app/build (see CLAUDE.md, release steps)
 /releases/
+
+# Firestore emulator log (tools/rules-test)
+firestore-debug.log

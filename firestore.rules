@@ -2,15 +2,27 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // A leaderboard entry is just {name, score}; entries are never edited or deleted.
+    // Highest score the board accepts. The best real runs are a few thousand points; even a
+    // 10-minute run at the top speed cap stays well under this. It keeps absurd fake scores off
+    // the board, but can't stop a plausible fake: that needs App Check (Firebase console).
+    function maxScore() {
+      return 200000;
+    }
+
+    // A leaderboard entry is exactly {name, score}; entries are never edited or deleted.
+    // The name is 1-12 characters, not only spaces, with no control characters (line breaks etc.).
     function validEntry() {
-      return request.resource.data.keys().hasOnly(['name', 'score'])
-          && request.resource.data.name is string
-          && request.resource.data.name.size() >= 1
-          && request.resource.data.name.size() <= 12
-          && request.resource.data.score is int
-          && request.resource.data.score >= 0
-          && request.resource.data.score <= 1000000;
+      let data = request.resource.data;
+      return data.keys().hasOnly(['name', 'score'])
+          && data.keys().hasAll(['name', 'score'])
+          && data.name is string
+          && data.name.size() >= 1
+          && data.name.size() <= 12
+          && !data.name.matches('^\\s*$')
+          && !data.name.matches('(?s).*[\\x00-\\x1f\\x7f].*')
+          && data.score is int
+          && data.score >= 0
+          && data.score <= maxScore();
     }
 
     // Global leaderboard, classic mode (also used by the web version). The app only ever
