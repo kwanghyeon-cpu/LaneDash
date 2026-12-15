@@ -17,8 +17,8 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.LaneDash">
         <!-- Real AdMob App ID (lanedash-2cc5d's AdMob app registration). The interstitial/
-             rewarded ad UNIT IDs are still Google's test ones — see AdManager.kt — until
-             real ad unit IDs (slash-separated, not tilde) are created in the AdMob console. -->
+             rewarded ad UNIT IDs in AdManager.kt are the real ones too; only debuggable builds
+             switch to Google's sample unit IDs so testing never serves live ads. -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
             android:value="ca-app-pub-4172722948933624~4136432929" />
