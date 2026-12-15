@@ -117,6 +117,8 @@ html, body {
   text-align: left;
 }
 .pick-card.selected { border: 3px solid var(--primary); }
+/* Keyboard focus ring (cards, buttons, sliders); mouse and touch clicks don't show it. */
+.pick-card:focus-visible, .btn:focus-visible, .lane-btn:focus-visible, .settings-btn:focus-visible, input:focus-visible { outline: 3px solid var(--secondary); outline-offset: 2px; }
 .pick-card .thumb {
   width: 100%;
   aspect-ratio: 1.3;

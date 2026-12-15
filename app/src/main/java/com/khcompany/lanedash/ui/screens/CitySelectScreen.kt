@@ -4,7 +4,8 @@ import android.content.res.Configuration
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,6 +23,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalConfiguration
@@ -54,13 +58,17 @@ fun CitySelectScreen(
             text = stringResource(R.string.city_select_title),
             style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(bottom = 10.dp),
+            modifier = Modifier
+                .semantics { heading() }
+                .padding(bottom = 10.dp),
         )
         LazyVerticalGrid(
             columns = GridCells.Fixed(if (portrait) 2 else 4),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier.weight(1f),
+            modifier = Modifier
+                .weight(1f)
+                .selectableGroup(),
         ) {
             items(GameCatalog.cities) { city ->
                 CityCard(
@@ -93,7 +101,8 @@ private fun CityCard(city: CityTheme, selected: Boolean, onClick: () -> Unit) {
                 color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f),
                 shape = RoundedCornerShape(16.dp),
             )
-            .clickable(onClick = onClick)
+            // A radio choice for TalkBack: reads the name and "selected" / "not selected".
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .padding(8.dp),
     ) {
         val sprite = rememberOptionalSprite(city.spriteName)

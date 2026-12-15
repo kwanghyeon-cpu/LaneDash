@@ -170,13 +170,40 @@ document.getElementById('btn-change-ride').addEventListener('click', () => {
   showScreen('screen-city');
 });
 
-// ---------- CITY SELECT ----------
+// ---------- CITY / CAR SELECT ----------
+// The pick cards are a radio group for keyboards and screen readers: Tab reaches the chosen card,
+// arrows move the choice, Enter / Space picks the focused card.
+function makeRadio(card, checked) {
+  card.setAttribute('role', 'radio');
+  card.setAttribute('aria-checked', String(checked));
+  card.tabIndex = checked ? 0 : -1;
+  card.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      card.click();
+      return;
+    }
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    const cards = [...card.parentElement.children];
+    const next = cards[(cards.indexOf(card) + step + cards.length) % cards.length];
+    next.click();
+  });
+}
+
+function focusSelected(gridId) {
+  const el = document.querySelector('#' + gridId + ' [aria-checked="true"]');
+  if (el) el.focus();
+}
+
 function buildCityGrid() {
   const grid = document.getElementById('city-grid');
   grid.innerHTML = '';
   for (const city of CITIES) {
     const card = document.createElement('div');
     card.className = 'pick-card' + (city.id === state.selectedCityId ? ' selected' : '');
+    makeRadio(card, city.id === state.selectedCityId);
     card.innerHTML = `
       <div class="thumb"><canvas width="300" height="231"></canvas></div>
       <p class="name">${t('city_' + city.id)}</p>
@@ -185,6 +212,7 @@ function buildCityGrid() {
     card.addEventListener('click', () => {
       state.selectedCityId = city.id;
       buildCityGrid();
+      focusSelected('city-grid');
     });
     grid.appendChild(card);
 
@@ -221,6 +249,7 @@ function buildCarGrid() {
   for (const car of CARS) {
     const card = document.createElement('div');
     card.className = 'pick-card' + (car.id === state.selectedCarId ? ' selected' : '');
+    makeRadio(card, car.id === state.selectedCarId);
     card.innerHTML = `
       <div class="thumb"><canvas width="300" height="231"></canvas></div>
       <p class="name">${t('car_' + car.id)}</p>
@@ -229,6 +258,7 @@ function buildCarGrid() {
     card.addEventListener('click', () => {
       state.selectedCarId = car.id;
       buildCarGrid();
+      focusSelected('car-grid');
     });
     grid.appendChild(card);
 
@@ -363,6 +393,7 @@ function showGameOver() {
   submitBtn.textContent = t('rank_submit');
 
   document.getElementById('gameover-overlay').classList.remove('hidden');
+  document.getElementById('btn-retry').focus();
   loadRelatedApps().then((apps) => renderRelatedLine(document.getElementById('gameover-related'), apps));
 
   const score = engine.score;
@@ -442,6 +473,8 @@ function pauseGame() {
   if (!engine || engine.status !== 'RUNNING' || engine.paused) return;
   engine.pause();
   audio.pauseBgm();
+  // The overlay itself is shown by updateHud on the next frame; focus its first button then.
+  requestAnimationFrame(() => document.getElementById('btn-resume').focus());
 }
 
 function resumeGame() {
@@ -541,11 +574,16 @@ window.addEventListener('keydown', (e) => {
     if (!e.repeat) engine.moveLane(1);
     return;
   }
-  // Game over: Enter or R runs again (not while typing a leaderboard name).
-  if (engine.status === 'GAME_OVER' && (e.key === 'Enter' || e.key === 'r' || e.key === 'R')
-      && document.activeElement !== document.getElementById('score-name-input')) {
-    e.preventDefault();
-    document.getElementById('btn-retry').click();
+  // Game over: R runs again (not while typing a leaderboard name). Enter does too, unless another
+  // button has the focus (then Enter presses that button, as usual).
+  if (engine.status === 'GAME_OVER') {
+    const focused = document.activeElement;
+    const typing = focused === document.getElementById('score-name-input');
+    const otherControl = focused && focused !== document.body && focused.id !== 'btn-retry';
+    if (((e.key === 'r' || e.key === 'R') && !typing) || (e.key === 'Enter' && !otherControl)) {
+      e.preventDefault();
+      document.getElementById('btn-retry').click();
+    }
     return;
   }
   if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') {

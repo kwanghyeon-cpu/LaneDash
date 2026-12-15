@@ -23,6 +23,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -62,6 +64,7 @@ fun LeaderboardScreen(
             text = "TOP 10",
             style = MaterialTheme.typography.headlineLarge,
             color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.semantics { heading() },
         )
         Text(
             text = stringResource(R.string.leaderboard_subtitle),
@@ -131,6 +134,8 @@ private fun LeaderboardRow(rank: Int, entry: LeaderboardEntry, highlighted: Bool
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
+            // TalkBack reads the rank, name and score as one line.
+            .semantics(mergeDescendants = true) {}
             .clip(RoundedCornerShape(12.dp))
             .background(
                 if (highlighted) MaterialTheme.colorScheme.primary.copy(alpha = 0.18f) else MaterialTheme.colorScheme.surface,

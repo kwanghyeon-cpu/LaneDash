@@ -23,6 +23,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.LocalContext
@@ -70,7 +71,7 @@ fun RelatedAppsCard(apps: List<RelatedApp>, modifier: Modifier = Modifier) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(8.dp))
-                    .clickable { RelatedAppsRepository.open(context, app) },
+                    .clickable(role = Role.Button) { RelatedAppsRepository.open(context, app) },
             ) {
                 RelatedAppIcon(app)
                 Column(modifier = Modifier.weight(1f)) {
@@ -108,7 +109,7 @@ fun RelatedAppLine(app: RelatedApp, modifier: Modifier = Modifier) {
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         modifier = modifier
             .clip(RoundedCornerShape(8.dp))
-            .clickable { RelatedAppsRepository.open(context, app) }
+            .clickable(role = Role.Button) { RelatedAppsRepository.open(context, app) }
             .padding(horizontal = 8.dp, vertical = 6.dp),
     ) {
         Icon(
