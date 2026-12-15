@@ -92,7 +92,33 @@ Crashed just short of a record? Watch an ad and keep going from where you were.
 ## 다음 버전 올릴 때 할 일
 
 - [ ] 주소 바꾸기(회사 도메인 khcompany.app, 2026-12-10부터): 스토어 등록정보 → 개인정보처리방침 `https://khcompany.app/LaneDash/privacy-policy`, 웹사이트 `https://khcompany.app/LaneDash/web/`. 옛 github.io 주소도 301로 넘어가니 급하지 않다.
+- [ ] 순위표 규칙 배포(3.3.0 작업, 2026-12-15): `firebase deploy --only firestore:rules --project lanedash-2cc5d`. 점수 상한 200,000, 빈 이름·줄바꿈 이름 막기. 배포 전 `tools/rules-test`로 확인(CLAUDE.md 검증 참고).
+- [ ] 데이터 보안: 3.3.0의 Play 인앱 리뷰는 앱이 수집하는 데이터를 바꾸지 않는다(평가는 Google Play가 직접 받음). 데이터 보안 양식은 그대로 두면 된다. 개인정보처리방침은 시행일자 2026-12-15로 고쳤으니 master에 합치면 공개 주소에도 반영된다.
 - [ ] 새 그래픽 이미지 업로드: 스토어 등록정보 → 그래픽 이미지(1024×500)를 `store-assets/feature-graphic-3.2/feature_ko.png`(한국어)·`feature_en.png`(영어)로 바꾼다. 제목을 왼쪽 끝에서 100px 넘게 떨어뜨려 Play의 16:9 카드에서 잘리지 않게 고친 판이다.
+
+---
+
+## 릴리스 노트 — 3.3.0 (versionCode 29)
+
+Play Console의 "이 버전의 새로운 기능" 칸에 그대로 붙여 넣으세요 (언어별 500자 이내: 한국어 173자, 영어 286자).
+
+<ko-KR>
+매일 달릴 이유가 생겼어요!
+• 오늘의 목표: 날마다 바뀌는 미션에 도전해요
+• 연속 출석: 며칠째 달리고 있는지 홈 화면에 보여요
+• 다시 달리기: 게임오버 화면 맨 위 버튼으로 바로 재출발
+• 마지막에 고른 도시·자동차를 기억해 PLAY 한 번이면 출발해요
+• 화면 읽기(TalkBack) 지원을 다듬었어요
+</ko-KR>
+
+<en-US>
+A reason to race every day!
+• Today's goal: a new challenge every day
+• Streak: the home screen shows how many days in a row you've raced
+• Run again: one tap at the top of the game-over card
+• Your last city and car are remembered, so PLAY drives straight off
+• Better TalkBack support
+</en-US>
 
 ---
 
