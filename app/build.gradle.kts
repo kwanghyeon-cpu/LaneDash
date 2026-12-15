@@ -74,6 +74,8 @@ dependencies {
     implementation("com.google.android.gms:play-services-ads:25.5.0")
     // Google's consent message (GDPR) for players in the EEA, UK and Switzerland, required before ads there.
     implementation("com.google.android.ump:user-messaging-platform:4.0.0")
+    // Google Play In-App Review: the rating card after a new best (see review/ReviewPrompter.kt).
+    implementation("com.google.android.play:review-ktx:2.0.2")
     // play-services-base still pulls in androidx.fragment 1.1.0, which Play flags as outdated.
     implementation("androidx.fragment:fragment:1.9.1")
     implementation(platform(libs.androidx.compose.bom))

@@ -1,7 +1,9 @@
 package com.khcompany.lanedash
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -10,6 +12,7 @@ import androidx.navigation.compose.rememberNavController
 import com.khcompany.lanedash.ads.AdManager
 import com.khcompany.lanedash.game.GameCatalog
 import com.khcompany.lanedash.game.GameSessionViewModel
+import com.khcompany.lanedash.review.ReviewPrompter
 import com.khcompany.lanedash.ui.screens.CarSelectScreen
 import com.khcompany.lanedash.ui.screens.CitySelectScreen
 import com.khcompany.lanedash.ui.screens.HighwayScreen
@@ -28,6 +31,8 @@ private object Routes {
 fun LaneDashApp(adManager: AdManager, modifier: Modifier = Modifier) {
     val navController: NavHostController = rememberNavController()
     val session: GameSessionViewModel = viewModel()
+    val context = LocalContext.current
+    val reviewPrompter = remember { ReviewPrompter(context) }
 
     NavHost(navController = navController, startDestination = Routes.HOME, modifier = modifier) {
         composable(Routes.HOME) {
@@ -68,6 +73,7 @@ fun LaneDashApp(adManager: AdManager, modifier: Modifier = Modifier) {
                 adManager = adManager,
                 onScoreFinal = { session.reportScore(it) },
                 onGameOverAndShouldShowInterstitial = { session.onGameOverAndShouldShowInterstitial() },
+                onMaybeAskReview = { activity, newBest -> reviewPrompter.maybeAsk(activity, session.gamesPlayed, newBest) },
                 leaderboardRepository = session.leaderboardRepository,
                 onSubmitScore = { name ->
                     session.submitToLeaderboard(name) {

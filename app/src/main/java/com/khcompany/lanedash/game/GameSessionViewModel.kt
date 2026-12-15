@@ -75,7 +75,9 @@ class GameSessionViewModel(application: Application) : AndroidViewModel(applicat
     var justSubmittedName by mutableStateOf<String?>(null)
         private set
 
-    private var gamesPlayed = prefs.getInt(KEY_GAMES_PLAYED, 0)
+    /** Completed runs, all time. */
+    var gamesPlayed = prefs.getInt(KEY_GAMES_PLAYED, 0)
+        private set
 
     private fun todayKey(): String = SimpleDateFormat("yyyyMMdd", Locale.US).format(Date())
 

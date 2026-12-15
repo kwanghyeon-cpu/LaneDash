@@ -158,6 +158,7 @@ fun HighwayScreen(
     adManager: AdManager,
     onScoreFinal: (Int) -> Unit,
     onGameOverAndShouldShowInterstitial: () -> Boolean,
+    onMaybeAskReview: (activity: android.app.Activity, newBest: Boolean) -> Unit,
     leaderboardRepository: LeaderboardRepository,
     onSubmitScore: (name: String) -> Unit,
     onViewLeaderboard: () -> Unit,
@@ -223,6 +224,7 @@ fun HighwayScreen(
                 }
             }
         } else if (engine.status == GameStatus.GAME_OVER) {
+            val newBest = engine.score > highScore
             onScoreFinal(engine.score)
             // Interstitials are gated to roughly every Nth game (see
             // GameSessionViewModel.onGameOverAndShouldShowInterstitial), not shown after every
@@ -230,6 +232,9 @@ fun HighwayScreen(
             // run finally ends.
             if (!engine.usedContinue && onGameOverAndShouldShowInterstitial() && activity != null) {
                 adManager.showInterstitial(activity) {}
+            } else if (activity != null) {
+                // Never on top of an ad: the Play review card only ever follows a new best (see ReviewPolicy).
+                onMaybeAskReview(activity, newBest)
             }
         }
     }
