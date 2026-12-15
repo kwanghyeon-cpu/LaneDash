@@ -75,7 +75,7 @@ dependencies {
     // Google's consent message (GDPR) for players in the EEA, UK and Switzerland, required before ads there.
     implementation("com.google.android.ump:user-messaging-platform:4.0.0")
     // play-services-base still pulls in androidx.fragment 1.1.0, which Play flags as outdated.
-    implementation("androidx.fragment:fragment:1.8.9")
+    implementation("androidx.fragment:fragment:1.9.1")
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)
