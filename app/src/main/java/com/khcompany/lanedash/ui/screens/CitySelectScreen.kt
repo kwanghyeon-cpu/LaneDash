@@ -137,8 +137,8 @@ private fun CityCard(city: CityTheme, selected: Boolean, onClick: () -> Unit) {
         // The small English caption only adds something when the name above isn't already English.
         if (!name.equals(city.englishName, ignoreCase = true)) Text(
             text = city.englishName,
-            style = MaterialTheme.typography.bodyLarge.copy(fontSize = 11.sp),
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+            style = MaterialTheme.typography.bodyLarge.copy(fontSize = 12.sp),
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.78f),
         )
     }
 }

@@ -132,7 +132,7 @@ html, body {
 }
 .pick-card .thumb canvas { width: 100%; height: 100%; display: block; }
 .pick-card .name { margin: 6px 0 0; font-size: 14px; }
-.pick-card .name-en { margin: 0; font-size: 10px; opacity: 0.6; }
+.pick-card .name-en { margin: 0; font-size: 12px; opacity: 0.8; }
 
 /* ---------- GAME ---------- */
 #screen-game { background: #000; }
@@ -308,6 +308,7 @@ html, body {
 .leaderboard-score { font-size: 18px; font-weight: bold; }
 .leaderboard-status {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   height: 100%;
@@ -432,3 +433,9 @@ html, body {
 .gameover-related { text-align: center; margin-top: 4px; }
 .home-related { position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; }
 .home-related .related-line { background: rgba(18,11,34,0.62); }
+
+/* Network failures: a plain reason plus a way to try again. */
+.submit-error { margin: 6px 0 0; font-size: 13px; color: var(--secondary); white-space: pre-line; }
+.submit-error:empty { display: none; }
+.link-btn { background: none; border: 0; padding: 12px 8px; min-height: 48px; color: var(--secondary); font: inherit; text-decoration: underline; cursor: pointer; }
+.leaderboard-retry { margin-top: 16px; min-height: 48px; padding: 0 24px; }

@@ -440,6 +440,7 @@ function showGameOver() {
   document.getElementById('gameover-plays').textContent = t('gameover_plays_today', playsToday);
   recordDailyGoal(playsToday);
   document.getElementById('gameover-top').textContent = '';
+  document.getElementById('submit-error').textContent = '';
 
   const qualifyBlock = document.getElementById('gameover-qualify');
   qualifyBlock.classList.add('hidden');
@@ -452,9 +453,16 @@ function showGameOver() {
   document.getElementById('btn-retry').focus();
   loadRelatedApps().then((apps) => renderRelatedLine(document.getElementById('gameover-related'), apps));
 
-  const score = engine.score;
-  // Same rule as qualifiesForTop in leaderboard.js, but keeping the list lets us also say
-  // how far a non-qualifying run was from the TOP 10 cutoff.
+  checkTopTen(engine.score);
+}
+
+// Same rule as qualifiesForTop in leaderboard.js, but keeping the list lets us also say
+// how far a non-qualifying run was from the TOP 10 cutoff. Offline, says so with a retry
+// instead of quietly hiding the name field (HighwayRankSection in HighwayScreen.kt).
+function checkTopTen(score) {
+  const qualifyBlock = document.getElementById('gameover-qualify');
+  const topLine = document.getElementById('gameover-top');
+  topLine.textContent = '';
   fetchTopScores(10)
     .then(top => {
       if (score !== lastRunScore) return; // a retry/new run started while this was in flight
@@ -463,12 +471,39 @@ function showGameOver() {
         qualifyBlock.classList.remove('hidden');
         audio.play('NEW_BEST');
       } else {
-        document.getElementById('gameover-top').textContent =
-          t('rank_points_to_top10', top[top.length - 1].score - score + 1);
+        topLine.textContent = t('rank_points_to_top10', top[top.length - 1].score - score + 1);
       }
     })
-    .catch(e => console.error('fetchTopScores failed', e));
+    .catch(e => {
+      console.error('fetchTopScores failed', e);
+      if (score !== lastRunScore || score <= 0) return;
+      const retry = document.createElement('button');
+      retry.type = 'button';
+      retry.className = 'link-btn';
+      retry.textContent = t('rank_offline_retry');
+      retry.addEventListener('click', () => checkTopTen(score));
+      topLine.appendChild(retry);
+    });
 }
+
+/** Plain reason for a failed network call; the raw error only goes to the console. */
+function networkErrorText(e) {
+  const code = e && e.code;
+  if (code === 'timeout' || code === 'deadline-exceeded') return t('error_timeout');
+  if (!navigator.onLine || code === 'unavailable') return t('error_offline');
+  return t('error_server');
+}
+
+function withTimeout(promise, ms) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(Object.assign(new Error('timeout'), { code: 'timeout' })), ms);
+    promise.then(v => { clearTimeout(timer); resolve(v); }, e => { clearTimeout(timer); reject(e); });
+  });
+}
+
+// Offline, Firestore queues the write and sends it later: a retry of the same name and score
+// waits for that send instead of adding a second row (pendingSubmit in GameSessionViewModel.kt).
+let pendingSubmit = null;
 
 document.getElementById('btn-share').addEventListener('click', async () => {
   const best = Math.max(state.highScore, lastRunScore);
@@ -493,14 +528,31 @@ document.getElementById('btn-submit-score').addEventListener('click', () => {
   const submitBtn = document.getElementById('btn-submit-score');
   const name = document.getElementById('score-name-input').value;
   const score = lastRunScore;
+  const errorLine = document.getElementById('submit-error');
   submitBtn.disabled = true;
   submitBtn.textContent = t('rank_submitting');
-  submitScore(name, score)
-    .then(cleanName => { justSubmittedName = cleanName; })
-    .catch(e => console.error('submitScore failed', e))
-    .finally(() => {
+  errorLine.textContent = '';
+  if (!pendingSubmit || pendingSubmit.name !== name || pendingSubmit.score !== score) {
+    const entry = { name, score, done: false };
+    entry.promise = submitScore(name, score).finally(() => { entry.done = true; });
+    entry.promise.catch(() => {});
+    pendingSubmit = entry;
+  }
+  const attempt = pendingSubmit;
+  withTimeout(attempt.promise, 10000)
+    .then(cleanName => {
+      pendingSubmit = null;
+      justSubmittedName = cleanName;
       document.getElementById('gameover-overlay').classList.add('hidden');
       showLeaderboardScreen(justSubmittedName, score);
+    })
+    .catch(e => {
+      console.error('submitScore failed', e);
+      if (attempt.done && pendingSubmit === attempt) pendingSubmit = null; // really failed: send anew next time
+      if (score !== lastRunScore) return;
+      submitBtn.disabled = false;
+      submitBtn.textContent = t('retry');
+      errorLine.textContent = t('rank_submit_failed', networkErrorText(e));
     });
 });
 
@@ -604,7 +656,13 @@ function showLeaderboardScreen(highlightName, highlightScore) {
     })
     .catch(e => {
       console.error('fetchTopScores failed', e);
-      setLeaderboardStatus(list, t('leaderboard_failed'));
+      setLeaderboardStatus(list, t('leaderboard_failed_title') + '\n' + networkErrorText(e));
+      const retry = document.createElement('button');
+      retry.type = 'button';
+      retry.className = 'btn btn-secondary leaderboard-retry';
+      retry.textContent = t('retry');
+      retry.addEventListener('click', () => showLeaderboardScreen(highlightName, highlightScore));
+      list.firstChild.appendChild(retry);
     });
 }
 

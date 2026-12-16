@@ -81,10 +81,12 @@ fun LaneDashApp(adManager: AdManager, modifier: Modifier = Modifier) {
                 goalJustDone = session.goalJustDone,
                 onMaybeAskReview = { activity, newBest -> reviewPrompter.maybeAsk(activity, session.gamesPlayed, newBest) },
                 leaderboardRepository = session.leaderboardRepository,
-                onSubmitScore = { name ->
-                    session.submitToLeaderboard(name) {
-                        navController.navigate(Routes.LEADERBOARD)
-                    }
+                onSubmitScore = { name, onFailed ->
+                    session.submitToLeaderboard(
+                        name,
+                        onDone = { navController.navigate(Routes.LEADERBOARD) },
+                        onFailed = onFailed,
+                    )
                 },
                 onViewLeaderboard = {
                     session.clearJustSubmitted()

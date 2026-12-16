@@ -59,9 +59,16 @@
 
     <string name="leaderboard_subtitle">Worldwide ranking</string>
     <string name="leaderboard_loading">Loading…</string>
-    <string name="leaderboard_failed">Couldn\'t load the leaderboard.\nPlease check your connection.</string>
     <string name="leaderboard_empty">No scores yet.\nBe the first on the board!</string>
     <string name="leaderboard_home">Home</string>
+    <string name="leaderboard_failed_title">Couldn\'t load the leaderboard.</string>
+    <string name="rank_submitting">Submitting…</string>
+    <string name="rank_submit_failed">Couldn\'t send your score. %1$s</string>
+    <string name="rank_offline_retry">Not connected · Retry</string>
+    <string name="retry">Retry</string>
+    <string name="error_offline">Please check your internet connection.</string>
+    <string name="error_timeout">The connection timed out. Please try again.</string>
+    <string name="error_server">Something went wrong. Please try again in a moment.</string>
 
     <string name="related_title">More games to try</string>
     <string name="related_open">Open</string>

@@ -32,7 +32,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <!-- Pinned: an unpinned @latest could change the font (or break) under a live game without notice. -->
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" />
-<link rel="stylesheet" href="style.css?v=25" />
+<link rel="stylesheet" href="style.css?v=26" />
 </head>
 <body>
 
@@ -132,6 +132,7 @@
               <p class="qualify-badge"><span data-icon="trophy"></span><span data-i18n="rank_qualified">TOP 10 진입!</span></p>
               <input id="score-name-input" class="name-input" type="text" maxlength="12" placeholder="이름 입력" data-i18n-placeholder="rank_name_hint" aria-label="이름 입력" data-i18n-aria="rank_name_hint" />
               <button id="btn-submit-score" class="btn btn-primary overlay-btn" data-i18n="rank_submit">등록하기</button>
+              <p id="submit-error" class="submit-error" role="alert"></p>
             </div>
             <div class="overlay-btn-row">
               <button id="btn-view-leaderboard" class="btn btn-secondary"><span data-icon="ranking"></span><span data-i18n="leaderboard">순위표</span></button>
@@ -181,7 +182,7 @@
 
   </div>
 
-  <script src="js/i18n.js?v=4"></script>
+  <script src="js/i18n.js?v=5"></script>
   <script src="js/catalog.js?v=16"></script>
   <script src="js/icons.js?v=4"></script>
   <script src="js/daily.js?v=1"></script>
@@ -195,6 +196,6 @@
   <script src="js/highway-engine.js?v=20"></script>
   <script src="js/highway-render.js?v=20"></script>
   <script src="js/related.js?v=4"></script>
-  <script src="js/main.js?v=31"></script>
+  <script src="js/main.js?v=32"></script>
 </body>
 </html>

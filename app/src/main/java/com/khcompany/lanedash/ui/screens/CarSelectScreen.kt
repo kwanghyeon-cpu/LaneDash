@@ -141,8 +141,8 @@ private fun CarCard(car: CarOption, selected: Boolean, onClick: () -> Unit) {
         // Same as the city cards: the English caption only when the name above isn't already English.
         if (!name.equals(car.englishName, ignoreCase = true)) Text(
             text = car.englishName,
-            style = MaterialTheme.typography.bodyLarge.copy(fontSize = 11.sp),
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+            style = MaterialTheme.typography.bodyLarge.copy(fontSize = 12.sp),
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.78f),
         )
     }
 }

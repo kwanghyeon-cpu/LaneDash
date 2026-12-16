@@ -14,10 +14,12 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -28,10 +30,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.khcompany.lanedash.R
 import com.khcompany.lanedash.game.LeaderboardEntry
 import com.khcompany.lanedash.game.LeaderboardRepository
+import com.khcompany.lanedash.game.NetworkErrorKind
+import com.khcompany.lanedash.game.classifyNetworkError
+import com.khcompany.lanedash.game.messageRes
 import com.khcompany.lanedash.ui.components.RelatedAppsCard
 import com.khcompany.lanedash.ui.components.rememberRelatedApps
 
@@ -43,13 +49,16 @@ fun LeaderboardScreen(
     onHome: () -> Unit,
 ) {
     var entries by remember { mutableStateOf<List<LeaderboardEntry>?>(null) }
-    var loadFailed by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
+    var loadError by remember { mutableStateOf<NetworkErrorKind?>(null) }
+    var attempt by remember { mutableIntStateOf(0) }
+    LaunchedEffect(attempt) {
+        entries = null
+        loadError = null
         entries = try {
             repository.fetchTopScores(10)
         } catch (e: Exception) {
             android.util.Log.e("Leaderboard", "fetchTopScores failed", e)
-            loadFailed = true
+            loadError = classifyNetworkError(e)
             emptyList()
         }
     }
@@ -83,15 +92,29 @@ fun LeaderboardScreen(
             }
         } else if (currentEntries.isEmpty()) {
             Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                Text(
-                    text = if (loadFailed) {
-                        stringResource(R.string.leaderboard_failed)
-                    } else {
-                        stringResource(R.string.leaderboard_empty)
-                    },
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
-                )
+                val error = loadError
+                if (error != null) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(
+                            text = stringResource(R.string.leaderboard_failed_title) + "\n" + stringResource(error.messageRes()),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.85f),
+                            textAlign = TextAlign.Center,
+                        )
+                        OutlinedButton(
+                            onClick = { attempt += 1 },
+                            modifier = Modifier.padding(top = 16.dp),
+                        ) {
+                            Text(text = stringResource(R.string.retry), fontWeight = FontWeight.Bold)
+                        }
+                    }
+                } else {
+                    Text(
+                        text = stringResource(R.string.leaderboard_empty),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
+                    )
+                }
             }
         } else {
             LazyColumn(

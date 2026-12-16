@@ -1,6 +1,7 @@
 package com.khcompany.lanedash.ui.screens
 
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -21,13 +23,20 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -84,6 +93,9 @@ import com.khcompany.lanedash.game.GameOverReason
 import com.khcompany.lanedash.ui.components.RelatedAppLine
 import com.khcompany.lanedash.ui.components.rememberRelatedApps
 import com.khcompany.lanedash.game.LeaderboardRepository
+import com.khcompany.lanedash.game.classifyNetworkError
+import com.khcompany.lanedash.game.messageRes
+import kotlinx.coroutines.launch
 import com.khcompany.lanedash.game.highway.HW_DRAW_DISTANCE
 import com.khcompany.lanedash.game.highway.HW_HORIZON_FRACTION
 import com.khcompany.lanedash.game.highway.HW_LANE_COUNT
@@ -166,7 +178,7 @@ fun HighwayScreen(
     daily: DailyView,
     goalJustDone: Boolean,
     leaderboardRepository: LeaderboardRepository,
-    onSubmitScore: (name: String) -> Unit,
+    onSubmitScore: (name: String, onFailed: (Throwable) -> Unit) -> Unit,
     onViewLeaderboard: () -> Unit,
     onExit: () -> Unit,
 ) {
@@ -204,6 +216,12 @@ fun HighwayScreen(
         lifecycle?.addObserver(observer)
         onDispose { lifecycle?.removeObserver(observer) }
     }
+
+    // System back during a run pauses it; back again on the pause screen leaves the run.
+    BackHandler(enabled = engine.status == GameStatus.RUNNING) {
+        if (engine.paused) onExit() else engine.pause()
+    }
+    val snackbarHostState = remember { SnackbarHostState() }
 
     LaunchedEffect(engine.paused) {
         if (engine.paused) soundManager.pauseBgm() else soundManager.resumeBgm()
@@ -578,6 +596,7 @@ fun HighwayScreen(
                     score = engine.score,
                     leaderboardRepository = leaderboardRepository,
                     soundManager = soundManager,
+                    snackbarHostState = snackbarHostState,
                     onSubmitScore = onSubmitScore,
                 )
                 Button(
@@ -608,6 +627,13 @@ fun HighwayScreen(
                 relatedApps.firstOrNull()?.let { RelatedAppLine(it, modifier = Modifier.padding(top = 10.dp)) }
             }
         }
+
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .windowInsetsPadding(WindowInsets.navigationBars),
+        )
     }
 }
 
@@ -728,19 +754,25 @@ private fun HighwayRankSection(
     score: Int,
     leaderboardRepository: LeaderboardRepository,
     soundManager: SoundManager,
-    onSubmitScore: (name: String) -> Unit,
+    snackbarHostState: SnackbarHostState,
+    onSubmitScore: (name: String, onFailed: (Throwable) -> Unit) -> Unit,
 ) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     var qualifies by remember(score) { mutableStateOf<Boolean?>(null) }
     var pointsToTop by remember(score) { mutableStateOf<Int?>(null) }
-    var submitted by remember(score) { mutableStateOf(false) }
+    var fetchFailed by remember(score) { mutableStateOf(false) }
+    var fetchAttempt by remember(score) { mutableIntStateOf(0) }
+    var submitting by remember(score) { mutableStateOf(false) }
     var name by remember { mutableStateOf("") }
-    LaunchedEffect(score) {
+    LaunchedEffect(score, fetchAttempt) {
         val top = try {
             leaderboardRepository.fetchTopScores(10)
         } catch (e: Exception) {
             android.util.Log.e("Leaderboard", "fetchTopScores failed", e)
             null
         }
+        fetchFailed = top == null
         qualifies = top != null && score > 0 && (top.size < 10 || score > top.last().score)
         pointsToTop = if (top != null && top.size >= 10 && score <= top.last().score) {
             top.last().score - score + 1
@@ -750,6 +782,39 @@ private fun HighwayRankSection(
         if (qualifies == true) soundManager.playNewBest()
     }
 
+    // On failure the name stays in the field; the snackbar says why and can send it again.
+    fun submit() {
+        submitting = true
+        onSubmitScore(name) { e ->
+            submitting = false
+            val reason = context.getString(classifyNetworkError(e).messageRes())
+            scope.launch {
+                val result = snackbarHostState.showSnackbar(
+                    message = context.getString(R.string.rank_submit_failed, reason),
+                    actionLabel = context.getString(R.string.retry),
+                    duration = SnackbarDuration.Long,
+                )
+                if (result == SnackbarResult.ActionPerformed && !submitting) submit()
+            }
+        }
+    }
+
+    // Without the TOP 10 list we can't tell if the run made it: say so instead of hiding the name field.
+    if (fetchFailed && score > 0) {
+        TextButton(
+            onClick = {
+                fetchFailed = false
+                fetchAttempt += 1
+            },
+            modifier = Modifier.padding(bottom = 6.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.rank_offline_retry),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.secondary,
+            )
+        }
+    }
     pointsToTop?.let {
         Text(
             text = stringResource(R.string.rank_points_to_top10, it),
@@ -758,7 +823,7 @@ private fun HighwayRankSection(
             modifier = Modifier.padding(bottom = 10.dp),
         )
     }
-    if (qualifies == true && !submitted) {
+    if (qualifies == true) {
         HudIconText(
             icon = GameIcon.TROPHY,
             text = stringResource(R.string.rank_qualified),
@@ -771,6 +836,7 @@ private fun HighwayRankSection(
             value = name,
             onValueChange = { if (it.length <= 12) name = it },
             singleLine = true,
+            enabled = !submitting,
             placeholder = { Text(stringResource(R.string.rank_name_hint)) },
             colors = TextFieldDefaults.colors(
                 focusedTextColor = MaterialTheme.colorScheme.onSurface,
@@ -779,15 +845,16 @@ private fun HighwayRankSection(
             modifier = Modifier.fillMaxWidth(),
         )
         Button(
-            onClick = {
-                submitted = true
-                onSubmitScore(name)
-            },
+            onClick = { submit() },
+            enabled = !submitting,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 8.dp, bottom = 8.dp),
         ) {
-            Text(text = stringResource(R.string.rank_submit), fontWeight = FontWeight.Bold)
+            Text(
+                text = stringResource(if (submitting) R.string.rank_submitting else R.string.rank_submit),
+                fontWeight = FontWeight.Bold,
+            )
         }
     }
 }
