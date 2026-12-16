@@ -7,12 +7,12 @@
 // here. Get one at https://console.firebase.google.com -> Project settings -> your apps ->
 // Add app -> Web, then fill in the values below from the snippet it gives you.
 const FIREBASE_CONFIG = {
-  apiKey: 'REPLACE_ME',
+  apiKey: 'AIzaSyABr_FP-vfvlW2NvBKHkuzd1Z4JhyYG7wE',
   authDomain: 'lanedash-2cc5d.firebaseapp.com',
   projectId: 'lanedash-2cc5d',
   storageBucket: 'lanedash-2cc5d.firebasestorage.app',
   messagingSenderId: '67067239684',
-  appId: 'REPLACE_ME',
+  appId: '1:67067239684:web:f66325087311d7dcc44451',
 };
 
 firebase.initializeApp(FIREBASE_CONFIG);
