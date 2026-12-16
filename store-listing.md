@@ -98,6 +98,24 @@ Crashed just short of a record? Watch an ad and keep going from where you were.
 
 ---
 
+## 릴리스 노트 — 3.3.1 (versionCode 30)
+
+2026-12-16 UX 개선(뒤로 가기 일시정지, 순위 등록·TOP 10 실패 안내와 다시 시도). 언어별 500자 이내: 한국어 105자, 영어 182자.
+
+<ko-KR>
+더 편하고 믿을 수 있게 다듬었어요
+• 게임 중 뒤로 가기를 누르면 바로 끝나지 않고 일시정지돼요
+• 순위 등록이나 TOP 10 불러오기가 실패하면 이유를 알려 주고 다시 시도할 수 있어요
+</ko-KR>
+
+<en-US>
+Smoother and more reliable
+• Pressing Back during a run now pauses the game instead of ending it
+• If sending your score or loading the TOP 10 fails, you'll see why and can try again
+</en-US>
+
+---
+
 ## 릴리스 노트 — 3.3.0 (versionCode 29)
 
 Play Console의 "이 버전의 새로운 기능" 칸에 그대로 붙여 넣으세요 (언어별 500자 이내: 한국어 173자, 영어 286자).
