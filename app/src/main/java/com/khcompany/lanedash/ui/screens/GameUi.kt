@@ -1,7 +1,5 @@
 package com.khcompany.lanedash.ui.screens
 
-import android.content.Context
-import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -33,17 +31,8 @@ import com.khcompany.lanedash.R
 import com.khcompany.lanedash.ui.components.GameIcon
 import com.khcompany.lanedash.ui.components.vector
 
-private const val WEB_PLAY_URL = "https://khcompany.app/LaneDash/web/"
-private const val STORE_URL = "https://play.google.com/store/apps/details?id=com.khcompany.lanedash"
-
-internal fun shareScore(context: Context, score: Int, best: Int, cityName: String) {
-    val text = context.getString(R.string.share_text, cityName, score, best, WEB_PLAY_URL, STORE_URL)
-    val send = Intent(Intent.ACTION_SEND).apply {
-        type = "text/plain"
-        putExtra(Intent.EXTRA_TEXT, text)
-    }
-    context.startActivity(Intent.createChooser(send, context.getString(R.string.share_chooser)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-}
+internal const val WEB_PLAY_URL = "https://khcompany.app/LaneDash/web/"
+internal const val STORE_URL = "https://play.google.com/store/apps/details?id=com.khcompany.lanedash"
 
 @Composable
 internal fun FuelGauge(fuelFraction: () -> Float, modifier: Modifier = Modifier) {

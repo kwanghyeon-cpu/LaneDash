@@ -232,6 +232,7 @@ fun HighwayScreen(
     }
     val snackbarHostState = remember { SnackbarHostState() }
     var showSoundSettings by remember { mutableStateOf(false) }
+    val shareScope = rememberCoroutineScope()
 
     LaunchedEffect(engine.paused) {
         if (engine.paused) soundManager.pauseBgm() else soundManager.resumeBgm()
@@ -640,7 +641,10 @@ fun HighwayScreen(
                     ButtonLabel(GameIcon.RANKING, stringResource(R.string.leaderboard), MaterialTheme.colorScheme.onBackground)
                 }
                 Button(
-                    onClick = { shareScore(context, engine.score, maxOf(highScore, engine.score), context.getString(city.nameRes)) },
+                    onClick = {
+                        val info = ShareCardInfo(engine.score, maxOf(highScore, engine.score), city, car, challenge)
+                        shareScope.launch { shareScoreCard(context, info) }
+                    },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.background),
                     modifier = Modifier
                         .fillMaxWidth()

@@ -578,22 +578,35 @@ function withTimeout(promise, ms) {
 // waits for that send instead of adding a second row (pendingSubmit in GameSessionViewModel.kt).
 let pendingSubmit = null;
 
+// Shares a score card image (share-card.js) with the text where the browser can share files.
 document.getElementById('btn-share').addEventListener('click', async () => {
-  const best = Math.max(state.highScore, lastRunScore);
-  const city = cityById(state.selectedCityId);
-  const text = t('share_text', t('city_' + city.id), lastRunScore, best, WEB_PLAY_URL, STORE_URL);
+  const best = Math.max(runBest(), lastRunScore);
+  const city = runCity();
+  const car = runCar();
+  const cityName = t('city_' + city.id);
+  const text = activeChallenge
+    ? t('share_text_challenge', lastRunScore, cityName, WEB_PLAY_URL, STORE_URL)
+    : t('share_text', cityName, lastRunScore, best, WEB_PLAY_URL, STORE_URL);
   const btn = document.getElementById('btn-share');
   const label = btn.querySelector('.btn-label');
+  btn.disabled = true;
   try {
-    if (navigator.share) {
-      await navigator.share({ text });
-    } else {
-      await navigator.clipboard.writeText(text);
+    const result = await shareScoreCard({
+      score: lastRunScore,
+      cityName,
+      carName: t('car_' + car.id),
+      challenge: !!activeChallenge,
+      carSrc: car.rearSprite + '?v=' + ASSET_VERSION,
+      sceneSrc: 'assets/ui/home_portrait.webp?v=3',
+    }, text);
+    if (result === 'copied') {
       label.textContent = t('share_copied');
       setTimeout(() => { label.textContent = t('share'); }, 1500);
     }
   } catch (e) {
-    if (e && e.name !== 'AbortError') console.error('share failed', e);
+    console.error('share failed', e);
+  } finally {
+    btn.disabled = false;
   }
 });
 

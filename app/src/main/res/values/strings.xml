@@ -95,4 +95,8 @@
     <string name="board_challenge">Challenge</string>
     <string name="my_rank">Your best %1$d · #%2$d · top %3$d%%</string>
     <string name="my_rank_capped">Your best %1$d · outside the top %2$d</string>
+
+    <!-- Score card sharing (web: share_card.js) -->
+    <string name="share_text_challenge">🚗💨 Lane Dash daily challenge — %1$d points in %2$s! Same road for everyone today, can you beat it?\nPlay in your browser → %3$s\nGoogle Play → %4$s</string>
+    <string name="share_card_footer">Free on Google Play and in your browser</string>
 </resources>

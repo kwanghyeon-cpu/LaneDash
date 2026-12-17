@@ -50,6 +50,8 @@ const STRINGS = {
     board_challenge: 'Challenge',
     my_rank: 'Your best {0} · #{1} · top {2}%',
     my_rank_capped: 'Your best {0} · outside the top {1}',
+    share_text_challenge: '🚗💨 Lane Dash daily challenge — {0} points in {1}! Same road for everyone today, can you beat it?\nPlay in your browser → {2}\nGoogle Play → {3}',
+    share_card_footer: 'Free on Google Play and in your browser',
     related_title: 'More games to try', related_try: 'Try {0} too',
   },
   ko: {
@@ -94,6 +96,8 @@ const STRINGS = {
     board_challenge: '도전',
     my_rank: '내 최고 {0}점 · {1}위 · 상위 {2}%',
     my_rank_capped: '내 최고 {0}점 · {1}위 밖',
+    share_text_challenge: '🚗💨 Lane Dash 오늘의 도전 — {1}에서 {0}점! 오늘은 모두 같은 길, 이길 수 있을까요?\n웹에서 바로 플레이 → {2}\nGoogle Play → {3}',
+    share_card_footer: 'Google Play와 웹에서 무료로 플레이',
     related_title: '함께 즐기면 좋은 게임', related_try: '{0}도 달려 보기',
   },
 };
