@@ -222,6 +222,7 @@ fun HighwayScreen(
         if (engine.paused) onExit() else engine.pause()
     }
     val snackbarHostState = remember { SnackbarHostState() }
+    var showSoundSettings by remember { mutableStateOf(false) }
 
     LaunchedEffect(engine.paused) {
         if (engine.paused) soundManager.pauseBgm() else soundManager.resumeBgm()
@@ -502,6 +503,15 @@ fun HighwayScreen(
                         MaterialTheme.colorScheme.onBackground,
                     )
                 }
+                Button(
+                    onClick = { showSoundSettings = true },
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.background),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 8.dp),
+                ) {
+                    ButtonLabel(GameIcon.SPEAKER, stringResource(R.string.sound_settings), MaterialTheme.colorScheme.onBackground)
+                }
                 // Only where the consent rules apply (EEA, UK…): a way back into the ad consent choices.
                 if (adManager.privacyOptionsRequired && activity != null) {
                     Button(
@@ -626,6 +636,14 @@ fun HighwayScreen(
                 }
                 relatedApps.firstOrNull()?.let { RelatedAppLine(it, modifier = Modifier.padding(top = 10.dp)) }
             }
+        }
+
+        if (showSoundSettings) {
+            SoundSettingsDialog(
+                onDismiss = { showSoundSettings = false },
+                onBgmChange = { soundManager.bgmVolume = it },
+                onSfxChange = { soundManager.sfxVolume = it },
+            )
         }
 
         SnackbarHost(

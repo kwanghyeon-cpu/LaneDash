@@ -73,4 +73,11 @@
 
     <string name="share_text">🚗💨 Lane Dash — %1$s에서 %2$d점! (내 최고 %3$d점)\n웹에서 바로 플레이 → %4$s\nGoogle Play → %5$s</string>
     <string name="share_chooser">점수 공유하기</string>
+
+    <!-- Sound settings (web: settings_* in i18n.js) -->
+    <string name="sound_settings">사운드 설정</string>
+    <string name="sound_music">배경음악</string>
+    <string name="sound_effects">효과음</string>
+    <string name="sound_off">꺼짐</string>
+    <string name="close">닫기</string>
 </resources>

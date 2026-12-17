@@ -16,6 +16,15 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.size
+import com.khcompany.lanedash.ui.components.GameIcon
+import com.khcompany.lanedash.ui.components.vector
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAlignment
@@ -154,5 +163,23 @@ fun HomeScreen(highScore: Int, onPlay: () -> Unit, onChangeRide: (() -> Unit)? =
             // The picture keeps the road above the car clear for the button; the car itself sits below it.
             Spacer(modifier = Modifier.weight(0.42f))
         }
+        // Sound settings (music / effects volume), top right like the web build's gear button.
+        var showSound by remember { mutableStateOf(false) }
+        IconButton(
+            onClick = { showSound = true },
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .statusBarsPadding()
+                .padding(8.dp)
+                .background(PillBackground, RoundedCornerShape(50)),
+        ) {
+            Icon(
+                imageVector = GameIcon.SPEAKER.vector,
+                contentDescription = stringResource(R.string.sound_settings),
+                tint = MaterialTheme.colorScheme.onBackground,
+                modifier = Modifier.size(22.dp),
+            )
+        }
+        if (showSound) SoundSettingsDialog(onDismiss = { showSound = false })
     }
 }

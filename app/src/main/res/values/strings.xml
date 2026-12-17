@@ -76,4 +76,11 @@
 
     <string name="share_text">🚗💨 Lane Dash — %2$d points in %1$s! (My best: %3$d)\nPlay in your browser → %4$s\nGoogle Play → %5$s</string>
     <string name="share_chooser">Share your score</string>
+
+    <!-- Sound settings (web: settings_* in i18n.js) -->
+    <string name="sound_settings">Sound settings</string>
+    <string name="sound_music">Music</string>
+    <string name="sound_effects">Effects</string>
+    <string name="sound_off">Off</string>
+    <string name="close">Close</string>
 </resources>

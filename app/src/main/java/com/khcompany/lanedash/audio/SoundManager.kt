@@ -10,9 +10,23 @@ import com.khcompany.lanedash.game.SfxEvent
 /**
  * Short SFX play through a pooled [SoundPool] for low latency; the looping background track
  * uses a plain [MediaPlayer]. Call [release] when the owning screen leaves composition.
+ * Volumes come from [SoundSettings]; the sound settings dialog changes them, also mid-run.
  */
 class SoundManager(context: Context) {
     private val appContext = context.applicationContext
+
+    /** Music volume 0..1; applies to the playing track at once. */
+    var bgmVolume: Float = SoundSettings.bgmVolume(appContext)
+        set(value) {
+            field = value.coerceIn(0f, 1f)
+            bgmPlayer?.setVolume(field, field)
+        }
+
+    /** Effects volume 0..1 (0 = no effects). */
+    var sfxVolume: Float = SoundSettings.sfxVolume(appContext)
+        set(value) {
+            field = value.coerceIn(0f, 1f)
+        }
 
     private val soundPool = SoundPool.Builder()
         .setMaxStreams(4)
@@ -48,7 +62,9 @@ class SoundManager(context: Context) {
 
     fun play(event: SfxEvent) {
         val cue = cues[event] ?: return
-        soundPool.play(cue.soundId, cue.volume, cue.volume, 1, 0, cue.rate)
+        if (sfxVolume <= 0f) return
+        val volume = cue.volume * sfxVolume
+        soundPool.play(cue.soundId, volume, volume, 1, 0, cue.rate)
     }
 
     fun pauseBgm() {
@@ -60,14 +76,15 @@ class SoundManager(context: Context) {
     }
 
     fun playNewBest() {
-        soundPool.play(newBestSoundId, 1f, 1f, 1, 0, 1f)
+        if (sfxVolume <= 0f) return
+        soundPool.play(newBestSoundId, sfxVolume, sfxVolume, 1, 0, 1f)
     }
 
     fun startBgm() {
         if (bgmPlayer != null) return
         bgmPlayer = MediaPlayer.create(appContext, R.raw.bgm_loop)?.apply {
             isLooping = true
-            setVolume(0.85f, 0.85f)
+            setVolume(bgmVolume, bgmVolume)
             start()
         }
     }

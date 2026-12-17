@@ -34,6 +34,10 @@ const ICONS = [
   ['FLAG', 'flag', 'flag-fill'],
   ['FLAME', 'flame', 'fire-fill'],
   ['CHECK_CIRCLE', 'checkCircle', 'check-circle-fill'],
+  ['SPEAKER', 'speaker', 'speaker-high-fill'],
+  ['CALENDAR', 'calendar', 'calendar-check-fill'],
+  ['LOCK', 'lock', 'lock-simple-fill'],
+  ['PALETTE', 'palette', 'palette-fill'],
 ];
 
 const j = await (await fetch(`https://api.iconify.design/ph.json?icons=${ICONS.map((i) => i[2]).join(',')}`)).json();
