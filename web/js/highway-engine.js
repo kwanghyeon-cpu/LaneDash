@@ -192,6 +192,21 @@ const TRAFFIC_KINDS = {
 };
 
 /** Level 1 at the start, +1 every LEVEL_SECONDS. */
+/**
+ * Mulberry32 seeded dice for the daily challenge, the same generator as SeededRandom in DailyChallenge.kt.
+ * seed is a 32-bit integer; returns () => [0, 1).
+ */
+function seededRandom(seed) {
+  let a = seed | 0;
+  return () => {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
 function levelAt(elapsedSeconds) { return 1 + Math.floor(elapsedSeconds / HW.LEVEL_SECONDS); }
 function topSpeedForLevel(level) { return Math.min(HW.TOP_SPEED_CAP, HW.EARLY_TOP_SPEED + HW.LEVEL_SPEED_STEP * (level - 1)); }
 
@@ -301,6 +316,7 @@ class HighwayEngine {
   /** onSfx(eventName), random() -> [0,1) (inject a seeded one in tests). */
   constructor(onSfx = () => {}, random = Math.random) {
     this.onSfx = onSfx;
+    this.baseRandom = random;
     this.random = random;
     this.status = 'READY';
     this.paused = false;
@@ -343,7 +359,9 @@ class HighwayEngine {
     this.pendingRoll = -1; // the spawn roll waiting for a fair spot (-1 = none)
   }
 
-  start() {
+  /** Starts a new run. With a seed the road is the same every time (the daily challenge). */
+  start(seed = null) {
+    this.random = seed != null ? seededRandom(seed) : this.baseRandom;
     this._reset();
     this.status = 'RUNNING';
     this.paused = false;

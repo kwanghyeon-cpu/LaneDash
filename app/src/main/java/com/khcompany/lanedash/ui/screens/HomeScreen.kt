@@ -41,7 +41,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.khcompany.lanedash.R
+import com.khcompany.lanedash.game.DailyChallenge
 import com.khcompany.lanedash.game.DailyView
+import com.khcompany.lanedash.game.GameCatalog
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.draw.clip
 
 /** Dark translucent plate behind small text so it stays legible over the busy scene. */
 private val PillBackground = Color(0xFF120B22).copy(alpha = 0.62f)
@@ -51,7 +56,15 @@ private val PillBackground = Color(0xFF120B22).copy(alpha = 0.62f)
  * road, and the player's car stays visible at the bottom.
  */
 @Composable
-fun HomeScreen(highScore: Int, onPlay: () -> Unit, onChangeRide: (() -> Unit)? = null, daily: DailyView? = null) {
+fun HomeScreen(
+    highScore: Int,
+    onPlay: () -> Unit,
+    onChangeRide: (() -> Unit)? = null,
+    daily: DailyView? = null,
+    challenge: DailyChallenge? = null,
+    challengeBest: Int = 0,
+    onChallenge: (() -> Unit)? = null,
+) {
     Box(modifier = Modifier.fillMaxSize()) {
         // Anchored to the bottom so the car (about 90% down) is never cropped; the picture keeps spare sky on top for the logo.
         Image(
@@ -115,6 +128,48 @@ fun HomeScreen(highScore: Int, onPlay: () -> Unit, onChangeRide: (() -> Unit)? =
                     val lineStyle = MaterialTheme.typography.bodyLarge.copy(fontSize = 14.sp)
                     DailyGoalLine(daily, MaterialTheme.colorScheme.onBackground, MaterialTheme.colorScheme.primary, lineStyle)
                     StreakLine(daily.streak, MaterialTheme.colorScheme.secondary, lineStyle, Modifier.padding(top = 4.dp))
+                }
+            }
+            // The daily challenge: today's city and car on a road that is the same for everyone.
+            if (challenge != null && onChallenge != null) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier
+                        .padding(top = 10.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(PillBackground)
+                        .clickable(onClick = onChallenge)
+                        .padding(horizontal = 14.dp, vertical = 8.dp),
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = GameIcon.CALENDAR.vector,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier
+                                .padding(end = 6.dp)
+                                .size(18.dp),
+                        )
+                        Text(
+                            text = stringResource(
+                                R.string.challenge_button,
+                                stringResource(GameCatalog.cityById(challenge.cityId).nameRes),
+                                stringResource(GameCatalog.carById(challenge.carId).nameRes),
+                            ),
+                            style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp),
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                    Text(
+                        text = if (challengeBest > 0) {
+                            stringResource(R.string.challenge_best, challengeBest)
+                        } else {
+                            stringResource(R.string.challenge_hint)
+                        },
+                        style = MaterialTheme.typography.bodyLarge.copy(fontSize = 12.sp),
+                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.85f),
+                    )
                 }
             }
             Spacer(modifier = Modifier.weight(0.40f))

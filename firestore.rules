@@ -25,6 +25,43 @@ service cloud.firestore {
           && data.score <= maxScore();
     }
 
+    // Reads: top-N lists (the app asks for 10, so a whole board can't be pulled in one go), or the
+    // rank count: count() of the scores above yours, capped at rankCap() entries (Leaderboard.kt
+    // RANK_COUNT_CAP and web/js/leaderboard.js). A count query is checked like the list it counts.
+    function rankCap() {
+      return 10000;
+    }
+
+    function readableList() {
+      return request.query.limit <= 50 || request.query.limit == rankCap();
+    }
+
+    // "YYYYMMDD", a UTC calendar day (ChallengeCalendar in DailyChallenge.kt, web/js/daily.js).
+    function validDayKey(key) {
+      return key is string && key.matches('^20[0-9]{6}$');
+    }
+
+    // The key's day, midnight UTC.
+    function dayStart(key) {
+      return timestamp.date(int(key[0:4]), int(key[4:6]), int(key[6:8]));
+    }
+
+    // True while that day's board takes scores: the day itself plus a 2-hour grace for a run that
+    // ends just after midnight (UTC).
+    function openDay(key) {
+      return validDayKey(key)
+          && request.time >= dayStart(key)
+          && request.time < dayStart(key) + duration.value(26, 'h');
+    }
+
+    // Same for a week keyed by its Monday (1970-01-01 was a Thursday, so Mondays are days = 4 mod 7).
+    function openWeek(key) {
+      return validDayKey(key)
+          && dayStart(key).toMillis() % 604800000 == 345600000
+          && request.time >= dayStart(key)
+          && request.time < dayStart(key) + duration.value(170, 'h');
+    }
+
     // Global leaderboard, classic mode (also used by the web version). The app only ever
     // (a) reads the top N scores and (b) adds a new {name, score} entry.
     match /scores/{scoreId} {
@@ -40,8 +77,32 @@ service cloud.firestore {
     // Behind-the-car "highway" mode has its own board: the two modes' scores aren't comparable.
     match /scores_highway/{scoreId} {
       allow get: if true;
-      allow list: if request.query.limit <= 50;
+      allow list: if readableList();
       allow create: if validEntry();
+      allow update, delete: if false;
+    }
+
+    // This week's board: weekly_highway/{Monday as YYYYMMDD, UTC}/scores. Same entries.
+    match /weekly_highway/{week}/scores/{scoreId} {
+      allow get: if true;
+      allow list: if readableList();
+      allow create: if validEntry() && openWeek(week);
+      allow update, delete: if false;
+    }
+
+    // Today's board (every normal run of the day): daily_highway/{day as YYYYMMDD, UTC}/scores.
+    match /daily_highway/{day}/scores/{scoreId} {
+      allow get: if true;
+      allow list: if readableList();
+      allow create: if validEntry() && openDay(day);
+      allow update, delete: if false;
+    }
+
+    // The daily challenge (same city, car and road for everyone that day): challenge_highway/{day}/scores.
+    match /challenge_highway/{day}/scores/{scoreId} {
+      allow get: if true;
+      allow list: if readableList();
+      allow create: if validEntry() && openDay(day);
       allow update, delete: if false;
     }
 

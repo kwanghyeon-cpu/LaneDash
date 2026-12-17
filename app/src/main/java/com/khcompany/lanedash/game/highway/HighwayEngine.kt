@@ -64,8 +64,13 @@ class HighwayItem(
  */
 class HighwayEngine(
     private val onSfx: (SfxEvent) -> Unit = {},
-    private val random: Random = Random.Default,
+    random: Random = Random.Default,
 ) {
+    private val baseRandom: Random = random
+
+    /** The dice for the current run: [baseRandom], or a seeded generator for a daily challenge (see [start]). */
+    private var random: Random = random
+
     var status by mutableStateOf(GameStatus.READY)
         private set
     var paused by mutableStateOf(false)
@@ -151,7 +156,9 @@ class HighwayEngine(
 
     private var pendingRoll = -1f
 
-    fun start() {
+    /** Starts a new run. With a [seed] the road is the same every time (the daily challenge). */
+    fun start(seed: Int? = null) {
+        random = if (seed != null) com.khcompany.lanedash.game.SeededRandom(seed) else baseRandom
         traffic.clear()
         items.clear()
         status = GameStatus.RUNNING

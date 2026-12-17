@@ -83,4 +83,16 @@
     <string name="sound_effects">Effects</string>
     <string name="sound_off">Off</string>
     <string name="close">Close</string>
+
+    <!-- Daily challenge and the leaderboard tabs (web: same keys in i18n.js) -->
+    <string name="daily_challenge">Daily challenge</string>
+    <string name="challenge_button">Daily challenge · %1$s · %2$s</string>
+    <string name="challenge_best">Your best today: %1$d · one life, same road for everyone</string>
+    <string name="challenge_hint">Same road for everyone today · one life</string>
+    <string name="board_all_time">All time</string>
+    <string name="board_weekly">This week</string>
+    <string name="board_today">Today</string>
+    <string name="board_challenge">Challenge</string>
+    <string name="my_rank">Your best %1$d · #%2$d · top %3$d%%</string>
+    <string name="my_rank_capped">Your best %1$d · outside the top %2$d</string>
 </resources>

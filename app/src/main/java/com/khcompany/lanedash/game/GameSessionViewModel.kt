@@ -33,6 +33,9 @@ private const val KEY_DAILY_BEST = "daily_best"
 private const val KEY_STREAK_DAY = "streak_day"
 private const val KEY_STREAK = "streak"
 
+/** Prefix of the per-board bests ("best:WEEKLY:20261214" -> score), see [GameSessionViewModel.myBest]. */
+private const val KEY_BOARD_BEST_PREFIX = "best:"
+
 /** Show the game-over interstitial roughly this often, not on every single run. */
 private const val INTERSTITIAL_EVERY_N_GAMES = 10
 
@@ -72,12 +75,62 @@ class GameSessionViewModel(application: Application) : AndroidViewModel(applicat
     var highScore by mutableIntStateOf(prefs.getInt(KEY_HIGH_SCORE, 0))
         private set
 
+    /**
+     * The daily challenge being played, or null for a normal run. A challenge run uses the challenge's
+     * city, car and road seed, has no ad continue, and its score goes only to the challenge board
+     * (not to BEST or the all-time board).
+     */
+    var activeChallenge by mutableStateOf<DailyChallenge?>(null)
+        private set
+
+    /** Today's challenge (UTC day), for the home screen. */
+    fun todaysChallenge(): DailyChallenge = DailyChallenge.today()
+
+    fun beginNormalRun() {
+        activeChallenge = null
+    }
+
+    fun beginChallenge() {
+        activeChallenge = DailyChallenge.today()
+    }
+
+    /** The city and car of the run about to start: the challenge's, or the player's own. */
+    val runCityId: String get() = activeChallenge?.cityId ?: selectedCityId
+    val runCarId: String get() = activeChallenge?.carId ?: selectedCarId
+
+    /** BEST shown in the HUD: today's challenge best during a challenge, else the all-time best. */
+    val runBest: Int get() = activeChallenge?.let { myBest(Board.challenge(it.dayKey)) } ?: highScore
+
+    /** The boards the run that just ended counts on. */
+    var lastRunBoards by mutableStateOf<List<Board>>(emptyList())
+        private set
+
+    /** The player's best on [board], kept on this phone (all time = BEST). 0 when none yet. */
+    fun myBest(board: Board): Int =
+        if (board.kind == BoardKind.ALL_TIME) highScore else prefs.getInt(KEY_BOARD_BEST_PREFIX + board.id, 0)
+
     fun reportScore(score: Int) {
         lastRunScore = score
-        if (score > highScore) {
+        val challenge = activeChallenge
+        val boards = Board.forRun(challenge)
+        lastRunBoards = boards
+        val edit = prefs.edit()
+        if (challenge == null && score > highScore) {
             highScore = score
-            prefs.edit().putInt(KEY_HIGH_SCORE, score).apply()
+            edit.putInt(KEY_HIGH_SCORE, score)
         }
+        for (board in boards) {
+            if (board.kind == BoardKind.ALL_TIME) continue
+            val key = KEY_BOARD_BEST_PREFIX + board.id
+            if (score > prefs.getInt(key, 0)) {
+                // Only the current week / day / challenge matters: drop the old ones of the same kind.
+                prefs.all.keys
+                    .filter { it.startsWith(KEY_BOARD_BEST_PREFIX + board.kind.name + ":") && it != key }
+                    .forEach { edit.remove(it) }
+                edit.putInt(key, score)
+            }
+        }
+        edit.apply()
     }
 
     /** Score from the run that just ended, so the leaderboard flow can reference it after nav. */
@@ -158,10 +211,10 @@ class GameSessionViewModel(application: Application) : AndroidViewModel(applicat
      * Sends [name] with [lastRunScore]. [onDone] runs after it lands (go to the leaderboard);
      * [onFailed] runs when it didn't, so the game-over screen can say why and offer a retry.
      */
-    fun submitToLeaderboard(name: String, onDone: () -> Unit, onFailed: (Throwable) -> Unit) {
+    fun submitToLeaderboard(name: String, boards: List<Board>, onDone: () -> Unit, onFailed: (Throwable) -> Unit) {
         val key = name to lastRunScore
         val send = pendingSubmit?.takeIf { it.isActive && pendingKey == key }
-            ?: viewModelScope.async { leaderboardRepository.submitScore(name, key.second) }.also {
+            ?: viewModelScope.async { leaderboardRepository.submitScore(name, key.second, boards) }.also {
                 pendingSubmit = it
                 pendingKey = key
             }
@@ -169,7 +222,8 @@ class GameSessionViewModel(application: Application) : AndroidViewModel(applicat
             try {
                 withTimeout(SUBMIT_TIMEOUT_MS) { send.await() }
                 pendingSubmit = null
-                justSubmittedName = name.trim().take(12).ifBlank { "PLAYER" }
+                justSubmittedName = LeaderboardRules.cleanName(name)
+                leaderboardTab = boards.firstOrNull()?.kind ?: BoardKind.ALL_TIME
                 onDone()
             } catch (e: TimeoutCancellationException) {
                 Log.e(TAG, "submitScore timed out", e)
@@ -187,5 +241,10 @@ class GameSessionViewModel(application: Application) : AndroidViewModel(applicat
     /** Call before navigating to the leaderboard without submitting a new score. */
     fun clearJustSubmitted() {
         justSubmittedName = null
+        leaderboardTab = lastRunBoards.firstOrNull()?.kind ?: BoardKind.ALL_TIME
     }
+
+    /** The tab the leaderboard screen opens on (the board the last run or submit was about). */
+    var leaderboardTab by mutableStateOf(BoardKind.ALL_TIME)
+        private set
 }

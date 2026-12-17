@@ -33,6 +33,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.khcompany.lanedash.R
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.sp
+import com.khcompany.lanedash.game.Board
+import com.khcompany.lanedash.game.BoardKind
+import com.khcompany.lanedash.game.BoardRank
+import com.khcompany.lanedash.game.LeaderboardRules
 import com.khcompany.lanedash.game.LeaderboardEntry
 import com.khcompany.lanedash.game.LeaderboardRepository
 import com.khcompany.lanedash.game.NetworkErrorKind
@@ -41,25 +49,50 @@ import com.khcompany.lanedash.game.messageRes
 import com.khcompany.lanedash.ui.components.RelatedAppsCard
 import com.khcompany.lanedash.ui.components.rememberRelatedApps
 
+/** Tab and line labels of each board. */
+internal fun BoardKind.labelRes(): Int = when (this) {
+    BoardKind.ALL_TIME -> R.string.board_all_time
+    BoardKind.WEEKLY -> R.string.board_weekly
+    BoardKind.TODAY -> R.string.board_today
+    BoardKind.CHALLENGE -> R.string.board_challenge
+}
+
 @Composable
 fun LeaderboardScreen(
     repository: LeaderboardRepository,
+    initialTab: BoardKind,
+    myBest: (Board) -> Int,
     highlightName: String?,
     highlightScore: Int?,
     onHome: () -> Unit,
 ) {
+    val tabs = remember { Board.tabs() }
+    var board by remember { mutableStateOf(tabs.first { it.kind == initialTab }) }
     var entries by remember { mutableStateOf<List<LeaderboardEntry>?>(null) }
     var loadError by remember { mutableStateOf<NetworkErrorKind?>(null) }
     var attempt by remember { mutableIntStateOf(0) }
-    LaunchedEffect(attempt) {
+    var myRank by remember { mutableStateOf<BoardRank?>(null) }
+    val best = myBest(board)
+    LaunchedEffect(board, attempt) {
         entries = null
         loadError = null
-        entries = try {
-            repository.fetchTopScores(10)
+        myRank = null
+        val top = try {
+            repository.fetchTopScores(board)
         } catch (e: Exception) {
             android.util.Log.e("Leaderboard", "fetchTopScores failed", e)
             loadError = classifyNetworkError(e)
             emptyList()
+        }
+        entries = top
+        // Outside the TOP 10: where the player's best on this board stands ("#57 · top 12%").
+        if (LeaderboardRules.showsMyRank(top, best)) {
+            myRank = try {
+                repository.rankOf(board, best)
+            } catch (e: Exception) {
+                android.util.Log.w("Leaderboard", "rankOf failed", e)
+                null
+            }
         }
     }
 
@@ -79,8 +112,36 @@ fun LeaderboardScreen(
             text = stringResource(R.string.leaderboard_subtitle),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
-            modifier = Modifier.padding(bottom = 14.dp),
+            modifier = Modifier.padding(bottom = 10.dp),
         )
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 12.dp)
+                .selectableGroup(),
+        ) {
+            for (tab in tabs) {
+                val selected = tab == board
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(50))
+                        .background(if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface)
+                        .selectable(selected = selected, role = Role.Tab, onClick = { board = tab })
+                        .padding(vertical = 8.dp),
+                ) {
+                    Text(
+                        text = stringResource(tab.kind.labelRes()),
+                        style = MaterialTheme.typography.bodyLarge.copy(fontSize = 13.sp),
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+                    )
+                }
+            }
+        }
         val currentEntries = entries
         if (currentEntries == null) {
             Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
@@ -129,6 +190,25 @@ fun LeaderboardScreen(
                     LeaderboardRow(rank = index + 1, entry = entry, highlighted = isHighlighted)
                 }
             }
+        }
+
+        myRank?.let { rank ->
+            Text(
+                text = if (rank.capped) {
+                    stringResource(R.string.my_rank_capped, best, LeaderboardRules.RANK_COUNT_CAP)
+                } else {
+                    stringResource(R.string.my_rank, best, rank.rank, LeaderboardRules.topPercent(rank))
+                },
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.secondary,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 10.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(MaterialTheme.colorScheme.surface)
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+            )
         }
 
         RelatedAppsCard(apps = rememberRelatedApps(), modifier = Modifier.padding(top = 12.dp))

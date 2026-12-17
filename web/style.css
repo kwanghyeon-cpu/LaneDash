@@ -439,3 +439,30 @@ html, body {
 .submit-error:empty { display: none; }
 .link-btn { background: none; border: 0; padding: 12px 8px; min-height: 48px; color: var(--secondary); font: inherit; text-decoration: underline; cursor: pointer; }
 .leaderboard-retry { margin-top: 16px; min-height: 48px; padding: 0 24px; }
+
+/* ---------- DAILY CHALLENGE (home button, game-over label) ---------- */
+.home-challenge {
+  margin: 10px 0 0; padding: 8px 14px; border: 0; border-radius: 14px; cursor: pointer;
+  background: rgba(18,11,34,0.62); color: var(--on-bg); font: inherit;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+}
+.home-challenge:hover, .home-challenge:focus-visible { background: rgba(18,11,34,0.8); }
+.home-challenge-title { display: flex; align-items: center; gap: 6px; color: var(--primary); font-weight: bold; font-size: 15px; }
+.home-challenge-sub { font-size: 12px; opacity: 0.85; }
+.gameover-mode { display: flex; align-items: center; gap: 6px; color: var(--secondary); font-size: 14px; margin: 0 0 4px; }
+.gameover-mode.hidden { display: none; }
+.qualify-boards { margin-left: 8px; font-size: 13px; opacity: 0.85; }
+
+/* ---------- LEADERBOARD TABS AND MY RANK ---------- */
+.leaderboard-tabs { display: flex; gap: 6px; padding: 10px 20px 0; }
+.leaderboard-tab {
+  flex: 1; padding: 8px 0; border: 0; border-radius: 999px; cursor: pointer;
+  background: var(--surface); color: var(--on-bg); font: inherit; font-size: 13px; font-weight: bold; white-space: nowrap;
+}
+.leaderboard-tab[aria-selected="true"] { background: var(--primary); color: var(--bg); }
+.leaderboard-myrank { margin: 10px 20px 0; padding: 10px 12px; border-radius: 12px; background: var(--surface); color: var(--secondary); text-align: center; font-size: 14px; }
+.leaderboard-myrank.hidden { display: none; }
+#screen-leaderboard .leaderboard-list { height: calc(100% - 290px); }
+#screen-leaderboard:has(.related-card:not(.hidden)) .leaderboard-list { height: calc(100% - 380px); }
+#screen-leaderboard:has(.leaderboard-myrank:not(.hidden)) .leaderboard-list { height: calc(100% - 340px); }
+#screen-leaderboard:has(.leaderboard-myrank:not(.hidden)):has(.related-card:not(.hidden)) .leaderboard-list { height: calc(100% - 430px); }

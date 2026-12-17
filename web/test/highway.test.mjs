@@ -14,13 +14,13 @@ function loadApi() {
   const src = fs.readFileSync(path.join(jsDir, 'highway-engine.js'), 'utf8');
   const ctx = vm.createContext({ Math, console });
   vm.runInContext(
-    src + '\n;globalThis.__api = { HighwayEngine, RoadStrips, HW, TRAFFIC_KINDS, HW_PLAYER_DZ, HW_LANE_CENTERS, HW_LANE_SPACING, HW_HORIZON_FRACTION, curveAt, requiredGapSeconds, skylineScroll, patternBlur, levelAt, topSpeedForLevel, tForDz, dzForT, roadHalfWidth, fadeForDz, HW_PLAYER_T, HW_DRAW_DISTANCE, HW_FADE_DISTANCE, HW_BEND_MAX_SLOPE, HW_BEND_MAX_TURN };',
+    src + '\n;globalThis.__api = { seededRandom, HighwayEngine, RoadStrips, HW, TRAFFIC_KINDS, HW_PLAYER_DZ, HW_LANE_CENTERS, HW_LANE_SPACING, HW_HORIZON_FRACTION, curveAt, requiredGapSeconds, skylineScroll, patternBlur, levelAt, topSpeedForLevel, tForDz, dzForT, roadHalfWidth, fadeForDz, HW_PLAYER_T, HW_DRAW_DISTANCE, HW_FADE_DISTANCE, HW_BEND_MAX_SLOPE, HW_BEND_MAX_TURN };',
     ctx,
   );
   return ctx.__api;
 }
 
-const { HighwayEngine, RoadStrips, HW, TRAFFIC_KINDS, HW_PLAYER_DZ, HW_LANE_CENTERS, HW_LANE_SPACING, HW_HORIZON_FRACTION, curveAt, requiredGapSeconds, skylineScroll, patternBlur, levelAt, topSpeedForLevel, tForDz, dzForT, roadHalfWidth, fadeForDz, HW_PLAYER_T, HW_DRAW_DISTANCE, HW_FADE_DISTANCE, HW_BEND_MAX_SLOPE, HW_BEND_MAX_TURN } = loadApi();
+const { seededRandom, HighwayEngine, RoadStrips, HW, TRAFFIC_KINDS, HW_PLAYER_DZ, HW_LANE_CENTERS, HW_LANE_SPACING, HW_HORIZON_FRACTION, curveAt, requiredGapSeconds, skylineScroll, patternBlur, levelAt, topSpeedForLevel, tForDz, dzForT, roadHalfWidth, fadeForDz, HW_PLAYER_T, HW_DRAW_DISTANCE, HW_FADE_DISTANCE, HW_BEND_MAX_SLOPE, HW_BEND_MAX_TURN } = loadApi();
 
 /** Small seeded PRNG so every run is reproducible. */
 function mulberry32(seed) {
@@ -761,4 +761,107 @@ test('the streak counts days in a row', () => {
   assert.equal(daily.dailyView(s, DAY + 3).streak, 0);
   s = daily.recordDailyRun(s, DAY + 3, dailyRun()).state;
   assert.equal(s.streak, 1);
+});
+
+// ---------- daily challenge (web/js/daily.js; same pinned values as DailyChallengeTest.kt) ----------
+function loadChallenge() {
+  const src = fs.readFileSync(path.join(jsDir, 'daily.js'), 'utf8');
+  const ctx = vm.createContext({ Math, Date, String });
+  vm.runInContext(src + '\n;globalThis.__api = { utcDayKey, utcWeekKey, fnv1a, challengeForDay };', ctx);
+  return ctx.__api;
+}
+const challenge = loadChallenge();
+const CITY_IDS = ['seoul', 'tokyo', 'newyork', 'paris'];
+const CAR_IDS = ['suv', 'sports_car', 'sedan', 'van'];
+
+test('day and week keys are UTC days, weeks keyed by their Monday', () => {
+  assert.equal(challenge.utcDayKey(Date.UTC(2026, 11, 15, 23, 59)), '20261215');
+  assert.equal(challenge.utcWeekKey(Date.UTC(2026, 11, 15, 10)), '20261214');
+  assert.equal(challenge.utcWeekKey(Date.UTC(2026, 11, 14)), '20261214');
+  assert.equal(challenge.utcWeekKey(Date.UTC(2026, 11, 13, 10)), '20261207');
+  assert.equal(challenge.utcWeekKey(Date.UTC(2027, 0, 1)), '20261228');
+});
+
+test('the daily pick and the seeded dice match the app', () => {
+  assert.equal(challenge.fnv1a('20261215'), 2136891270);
+  assert.equal(challenge.fnv1a('20270101'), -1951959464);
+  const pick = challenge.challengeForDay('20261215', CITY_IDS, CAR_IDS);
+  assert.deepEqual([pick.cityId, pick.carId, pick.seed], ['newyork', 'van', 2136891270]);
+  const next = challenge.challengeForDay('20270101', CITY_IDS, CAR_IDS);
+  assert.deepEqual([next.cityId, next.carId], ['seoul', 'sedan']);
+  const r = seededRandom(12345);
+  assert.ok(Math.abs(r() - 0.9797282677609473) < 1e-9);
+  assert.ok(Math.abs(r() - 0.3067522644996643) < 1e-9);
+});
+
+/** Plays 40 s with a fixed input pattern, kept alive (shield and fuel handed over), and lists the obstacles. */
+function seededLayout(seed, base = Math.random) {
+  const e = new HighwayEngine(() => {}, base);
+  e.start(seed);
+  const seen = new Map();
+  for (let i = 0; i < 40 * 60 && e.status === 'RUNNING'; i++) {
+    if (i % 90 === 0) e.moveLane(i % 180 === 0 ? 1 : -1);
+    if (e.shieldTimeLeft < 1) e.items.push({ id: 1e6 + i, lx: e.playerX, z: e.z + HW_PLAYER_DZ + e.speed / 60, type: 'SHIELD' });
+    if (e.fuel < 50) e.items.push({ id: 2e6 + i, lx: e.playerX, z: e.z + HW_PLAYER_DZ + e.speed / 60, type: 'FUEL' });
+    e.tick(1 / 60);
+    for (const c of e.traffic) if (!seen.has(c.id)) seen.set(c.id, `${c.kind}@${c.lx.toFixed(3)}:${Math.round(c.z * 100)}`);
+  }
+  return [...seen.values()].join(' ');
+}
+
+test('a daily seed gives the same road every time, another day another road', () => {
+  const a = seededLayout(2136891270);
+  assert.ok(a.split(' ').length > 30);
+  assert.equal(seededLayout(2136891270, mulberry32(5)), a);
+  assert.notEqual(seededLayout(-1951959464), a);
+});
+
+test('a normal run after a challenge uses the engine\'s own dice', () => {
+  let calls = 0;
+  const e = new HighwayEngine(() => {}, () => { calls++; return 0.5; });
+  e.start(99);
+  for (let i = 0; i < 120; i++) e.tick(1 / 60);
+  assert.equal(calls, 0);
+  e.start();
+  for (let i = 0; i < 120; i++) e.tick(1 / 60);
+  assert.ok(calls > 0);
+});
+
+// ---------- leaderboards (web/js/leaderboard.js; same rules as LeaderboardTest.kt) ----------
+function loadBoards() {
+  const ctx = vm.createContext({ Math, Date, String, Number, Promise, JSON, console, firebase: { initializeApp() {}, firestore: () => ({}) } });
+  for (const f of ['daily.js', 'leaderboard.js']) vm.runInContext(fs.readFileSync(path.join(jsDir, f), 'utf8'), ctx);
+  vm.runInContext('globalThis.__api = { boardsForRun, boardTabs, boardId, boardPath, qualifiesForTop, pointsToTop, rankFrom, topPercent, showsMyRank, RANK_COUNT_CAP, BOARD_ALL_TIME };', ctx);
+  return ctx.__api;
+}
+const lb = loadBoards();
+
+test('boards: all time, this week and today for a run, the challenge on its own; UTC keys', () => {
+  const t = Date.UTC(2025, 11, 15, 23, 59); // a Monday
+  assert.deepEqual([...lb.boardsForRun(null, t).map((b) => lb.boardId(b))], ['ALL_TIME', 'WEEKLY:20251215', 'TODAY:20251215']);
+  assert.deepEqual([...lb.boardsForRun({ dayKey: '20251215' }, t).map((b) => lb.boardPath(b))], ['challenge_highway/20251215/scores']);
+  assert.deepEqual([...lb.boardTabs(t).map((b) => b.kind)], ['ALL_TIME', 'WEEKLY', 'TODAY', 'CHALLENGE']);
+  assert.equal(lb.boardPath(lb.BOARD_ALL_TIME), 'scores_highway');
+  assert.equal(lb.boardPath(lb.boardsForRun(null, t)[1]), 'weekly_highway/20251215/scores');
+  assert.equal(lb.boardPath(lb.boardsForRun(null, t)[2]), 'daily_highway/20251215/scores');
+});
+
+test('qualifying, points to the TOP 10 and my rank', () => {
+  const full = Array.from({ length: 10 }, (_, i) => ({ name: 'P' + i, score: 1009 - i }));
+  assert.ok(lb.qualifiesForTop([], 50));
+  assert.ok(!lb.qualifiesForTop([], 0));
+  assert.ok(!lb.qualifiesForTop(full, 50));
+  assert.ok(lb.qualifiesForTop(full, 5000));
+  assert.equal(lb.pointsToTop(full, 50), 951);
+  assert.equal(lb.pointsToTop(full, 5000), null);
+  const r = lb.rankFrom(50, 200);
+  assert.deepEqual([r.rank, r.total, r.capped], [51, 200, false]);
+  assert.equal(lb.topPercent(r), 26);
+  assert.equal(lb.topPercent({ rank: 1, total: 100000 }), 1);
+  assert.equal(lb.topPercent(lb.rankFrom(5, 0)), 100);
+  assert.ok(lb.rankFrom(lb.RANK_COUNT_CAP, 10000).capped);
+  assert.ok(lb.showsMyRank(full, 500));
+  assert.ok(!lb.showsMyRank(full, 0));
+  assert.ok(!lb.showsMyRank(full, 2000));
+  assert.ok(!lb.showsMyRank(full.slice(0, 5), 500));
 });

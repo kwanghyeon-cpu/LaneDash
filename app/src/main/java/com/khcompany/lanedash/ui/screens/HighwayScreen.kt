@@ -93,6 +93,12 @@ import com.khcompany.lanedash.game.GameOverReason
 import com.khcompany.lanedash.ui.components.RelatedAppLine
 import com.khcompany.lanedash.ui.components.rememberRelatedApps
 import com.khcompany.lanedash.game.LeaderboardRepository
+import com.khcompany.lanedash.game.Board
+import com.khcompany.lanedash.game.DailyChallenge
+import com.khcompany.lanedash.game.LeaderboardRules
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import com.khcompany.lanedash.game.classifyNetworkError
 import com.khcompany.lanedash.game.messageRes
 import kotlinx.coroutines.launch
@@ -168,6 +174,8 @@ private const val SIDEWALK_OUTER = 1.25f
 fun HighwayScreen(
     city: CityTheme,
     car: CarOption,
+    /** The daily challenge being played (seeded road, one life), or null for a normal run. */
+    challenge: DailyChallenge?,
     highScore: Int,
     playsToday: Int,
     adManager: AdManager,
@@ -178,10 +186,11 @@ fun HighwayScreen(
     daily: DailyView,
     goalJustDone: Boolean,
     leaderboardRepository: LeaderboardRepository,
-    onSubmitScore: (name: String, onFailed: (Throwable) -> Unit) -> Unit,
+    onSubmitScore: (name: String, boards: List<Board>, onFailed: (Throwable) -> Unit) -> Unit,
     onViewLeaderboard: () -> Unit,
     onExit: () -> Unit,
 ) {
+    val seed = challenge?.seed
     val context = LocalContext.current
     val activity = context as? android.app.Activity
     // Loaded once while driving so the game-over line is ready without a pop-in.
@@ -233,7 +242,7 @@ fun HighwayScreen(
         playerSprite = SpriteCache.load(context, car.rearSpriteName)
         trafficSprites = TrafficKind.entries.associateWith { SpriteCache.load(context, it.spriteName) }
         ready = true
-        engine.start()
+        engine.start(seed)
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             soundManager.startBgm()
         }
@@ -482,7 +491,7 @@ fun HighwayScreen(
                     ButtonLabel(GameIcon.PLAY, stringResource(R.string.pause_resume))
                 }
                 Button(
-                    onClick = { engine.start() },
+                    onClick = { engine.start(seed) },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.background),
                     modifier = Modifier
                         .fillMaxWidth()
@@ -538,6 +547,16 @@ fun HighwayScreen(
 
         if (engine.status == GameStatus.GAME_OVER) {
             HighwayDialog(title = "GAME OVER") {
+                if (challenge != null) {
+                    HudIconText(
+                        icon = GameIcon.CALENDAR,
+                        text = stringResource(R.string.daily_challenge),
+                        color = MaterialTheme.colorScheme.secondary,
+                        style = MaterialTheme.typography.bodyLarge,
+                        iconSize = 18,
+                        modifier = Modifier.padding(bottom = 4.dp),
+                    )
+                }
                 Text(
                     text = stringResource(if (engine.gameOverReason == GameOverReason.FUEL_EMPTY) R.string.gameover_fuel_empty else R.string.gameover_crash),
                     style = MaterialTheme.typography.bodyLarge,
@@ -578,7 +597,8 @@ fun HighwayScreen(
                     modifier = Modifier.padding(top = 2.dp, bottom = 14.dp),
                 )
                 var continueRequested by remember { mutableStateOf(false) }
-                if (!engine.usedContinue && adManager.isRewardedReady && !continueRequested) {
+                // The daily challenge is one life for everyone: no continue there.
+                if (challenge == null && !engine.usedContinue && adManager.isRewardedReady && !continueRequested) {
                     Button(
                         onClick = {
                             continueRequested = true
@@ -595,7 +615,7 @@ fun HighwayScreen(
                 }
                 // One tap back onto the road, same city and car: the first button under the score.
                 Button(
-                    onClick = { engine.start() },
+                    onClick = { engine.start(seed) },
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(bottom = 8.dp),
@@ -604,6 +624,7 @@ fun HighwayScreen(
                 }
                 HighwayRankSection(
                     score = engine.score,
+                    boards = remember(engine.score, challenge) { Board.forRun(challenge) },
                     leaderboardRepository = leaderboardRepository,
                     soundManager = soundManager,
                     snackbarHostState = snackbarHostState,
@@ -770,30 +791,35 @@ private fun HighwayHud(engine: HighwayEngine, highScore: Int, modifier: Modifier
 @Composable
 private fun HighwayRankSection(
     score: Int,
+    boards: List<Board>,
     leaderboardRepository: LeaderboardRepository,
     soundManager: SoundManager,
     snackbarHostState: SnackbarHostState,
-    onSubmitScore: (name: String, onFailed: (Throwable) -> Unit) -> Unit,
+    onSubmitScore: (name: String, boards: List<Board>, onFailed: (Throwable) -> Unit) -> Unit,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var qualifies by remember(score) { mutableStateOf<Boolean?>(null) }
+    var qualifyingBoards by remember(score) { mutableStateOf<List<Board>>(emptyList()) }
     var pointsToTop by remember(score) { mutableStateOf<Int?>(null) }
     var fetchFailed by remember(score) { mutableStateOf(false) }
     var fetchAttempt by remember(score) { mutableIntStateOf(0) }
     var submitting by remember(score) { mutableStateOf(false) }
     var name by remember { mutableStateOf("") }
     LaunchedEffect(score, fetchAttempt) {
-        val top = try {
-            leaderboardRepository.fetchTopScores(10)
+        // Every board the run counts on (all time, this week, today — or the challenge): the name field
+        // shows when it makes the TOP 10 of any of them, and the score goes to those.
+        val tops = try {
+            coroutineScope { boards.map { board -> async { board to leaderboardRepository.fetchTopScores(board) } }.awaitAll() }
         } catch (e: Exception) {
             android.util.Log.e("Leaderboard", "fetchTopScores failed", e)
             null
         }
-        fetchFailed = top == null
-        qualifies = top != null && score > 0 && (top.size < 10 || score > top.last().score)
-        pointsToTop = if (top != null && top.size >= 10 && score <= top.last().score) {
-            top.last().score - score + 1
+        fetchFailed = tops == null
+        qualifyingBoards = tops.orEmpty().filter { (_, top) -> LeaderboardRules.qualifies(top, score) }.map { it.first }
+        qualifies = tops != null && qualifyingBoards.isNotEmpty()
+        pointsToTop = if (tops != null && qualifies != true) {
+            tops.mapNotNull { (_, top) -> LeaderboardRules.pointsToTop(top, score) }.minOrNull()
         } else {
             null
         }
@@ -803,7 +829,7 @@ private fun HighwayRankSection(
     // On failure the name stays in the field; the snackbar says why and can send it again.
     fun submit() {
         submitting = true
-        onSubmitScore(name) { e ->
+        onSubmitScore(name, qualifyingBoards) { e ->
             submitting = false
             val reason = context.getString(classifyNetworkError(e).messageRes())
             scope.launch {
@@ -844,7 +870,8 @@ private fun HighwayRankSection(
     if (qualifies == true) {
         HudIconText(
             icon = GameIcon.TROPHY,
-            text = stringResource(R.string.rank_qualified),
+            text = stringResource(R.string.rank_qualified) + "  " +
+                qualifyingBoards.joinToString(" · ") { context.getString(it.kind.labelRes()) },
             color = MaterialTheme.colorScheme.primary,
             style = MaterialTheme.typography.bodyLarge,
             iconSize = 20,

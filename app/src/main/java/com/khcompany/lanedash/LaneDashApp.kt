@@ -11,6 +11,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.khcompany.lanedash.ads.AdManager
+import com.khcompany.lanedash.game.Board
 import com.khcompany.lanedash.game.GameCatalog
 import com.khcompany.lanedash.game.GameSessionViewModel
 import com.khcompany.lanedash.review.ReviewPrompter
@@ -42,7 +43,16 @@ fun LaneDashApp(adManager: AdManager, modifier: Modifier = Modifier) {
                 daily = session.daily,
                 highScore = session.highScore,
                 // First time: pick a city and car. After that PLAY drives off with the saved ones.
-                onPlay = { navController.navigate(if (session.hasSavedRide) Routes.GAME else Routes.CITIES) },
+                onPlay = {
+                    session.beginNormalRun()
+                    navController.navigate(if (session.hasSavedRide) Routes.GAME else Routes.CITIES)
+                },
+                challenge = session.todaysChallenge(),
+                challengeBest = session.myBest(Board.challenge(session.todaysChallenge().dayKey)),
+                onChallenge = {
+                    session.beginChallenge()
+                    navController.navigate(Routes.GAME)
+                },
                 onChangeRide = if (session.hasSavedRide) {
                     { navController.navigate(Routes.CITIES) }
                 } else {
@@ -69,9 +79,10 @@ fun LaneDashApp(adManager: AdManager, modifier: Modifier = Modifier) {
         }
         composable(Routes.GAME) {
             HighwayScreen(
-                city = GameCatalog.cityById(session.selectedCityId),
-                car = GameCatalog.carById(session.selectedCarId),
-                highScore = session.highScore,
+                city = GameCatalog.cityById(session.runCityId),
+                car = GameCatalog.carById(session.runCarId),
+                challenge = session.activeChallenge,
+                highScore = session.runBest,
                 playsToday = session.playsToday,
                 adManager = adManager,
                 onScoreFinal = { session.reportScore(it) },
@@ -81,9 +92,10 @@ fun LaneDashApp(adManager: AdManager, modifier: Modifier = Modifier) {
                 goalJustDone = session.goalJustDone,
                 onMaybeAskReview = { activity, newBest -> reviewPrompter.maybeAsk(activity, session.gamesPlayed, newBest) },
                 leaderboardRepository = session.leaderboardRepository,
-                onSubmitScore = { name, onFailed ->
+                onSubmitScore = { name, boards, onFailed ->
                     session.submitToLeaderboard(
                         name,
+                        boards,
                         onDone = { navController.navigate(Routes.LEADERBOARD) },
                         onFailed = onFailed,
                     )
@@ -100,6 +112,8 @@ fun LaneDashApp(adManager: AdManager, modifier: Modifier = Modifier) {
         composable(Routes.LEADERBOARD) {
             LeaderboardScreen(
                 repository = session.leaderboardRepository,
+                initialTab = session.leaderboardTab,
+                myBest = { session.myBest(it) },
                 highlightName = session.justSubmittedName,
                 highlightScore = session.lastRunScore,
                 onHome = {
