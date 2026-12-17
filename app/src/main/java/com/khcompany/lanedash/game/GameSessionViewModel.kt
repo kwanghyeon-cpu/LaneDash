@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.khcompany.lanedash.widget.DailyGoalWidget
 import java.text.SimpleDateFormat
 import java.time.LocalDate
 import java.util.Date
@@ -21,18 +22,12 @@ import kotlinx.coroutines.withTimeout
 
 private const val TAG = "Leaderboard"
 
-private const val PREFS_NAME = "lane_dash_prefs"
 private const val KEY_HIGH_SCORE = "highway_high_score"
 private const val KEY_GAMES_PLAYED = "games_played"
 private const val KEY_PLAYS_DAY = "plays_day"
 private const val KEY_PLAYS_TODAY = "plays_today"
 private const val KEY_CITY = "last_city"
 private const val KEY_CAR = "last_car"
-private const val KEY_DAILY_DAY = "daily_day"
-private const val KEY_DAILY_BEST = "daily_best"
-private const val KEY_STREAK_DAY = "streak_day"
-private const val KEY_STREAK = "streak"
-private const val KEY_BEST_STREAK = "best_streak"
 private const val KEY_PAINT = "car_paint"
 
 /** Prefix of the per-board bests ("best:WEEKLY:20261214" -> score), see [GameSessionViewModel.myBest]. */
@@ -46,7 +41,7 @@ private const val SUBMIT_TIMEOUT_MS = 10_000L
 
 class GameSessionViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val prefs = application.getSharedPreferences(PREFS_NAME, Application.MODE_PRIVATE)
+    private val prefs = DailyPrefs.prefs(application)
 
     val leaderboardRepository: LeaderboardRepository = FirestoreLeaderboardRepository()
 
@@ -169,13 +164,7 @@ class GameSessionViewModel(application: Application) : AndroidViewModel(applicat
         return gamesPlayed % INTERSTITIAL_EVERY_N_GAMES == 0
     }
 
-    private var dailyState = DailyState(
-        day = prefs.getLong(KEY_DAILY_DAY, -1L),
-        best = prefs.getInt(KEY_DAILY_BEST, 0),
-        streakDay = prefs.getLong(KEY_STREAK_DAY, -1L),
-        streak = prefs.getInt(KEY_STREAK, 0),
-        bestStreak = prefs.getInt(KEY_BEST_STREAK, 0),
-    )
+    private var dailyState = DailyPrefs.read(prefs)
 
     /** Longest play streak ever: unlocks car paints (StreakRewards). */
     var bestStreak by mutableIntStateOf(DailyGoals.bestStreak(dailyState))
@@ -216,13 +205,8 @@ class GameSessionViewModel(application: Application) : AndroidViewModel(applicat
         dailyState = state
         bestStreak = DailyGoals.bestStreak(state)
         paintJustUnlocked = StreakRewards.justUnlocked(bestBefore, bestStreak)
-        prefs.edit()
-            .putLong(KEY_DAILY_DAY, state.day)
-            .putInt(KEY_DAILY_BEST, state.best)
-            .putLong(KEY_STREAK_DAY, state.streakDay)
-            .putInt(KEY_STREAK, state.streak)
-            .putInt(KEY_BEST_STREAK, state.bestStreak)
-            .apply()
+        DailyPrefs.write(prefs, state)
+        DailyGoalWidget.refresh(getApplication())
         daily = DailyGoals.view(state, today)
         goalJustDone = justDone
     }

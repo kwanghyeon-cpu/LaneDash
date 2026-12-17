@@ -11,14 +11,17 @@ import com.khcompany.lanedash.game.DailyView
 import com.khcompany.lanedash.game.GoalKind
 import com.khcompany.lanedash.ui.components.GameIcon
 
-@Composable
-private fun goalDescription(goal: DailyGoal): String = when (goal.kind) {
-    GoalKind.SCORE -> stringResource(R.string.goal_score, goal.target)
-    GoalKind.SURVIVE -> stringResource(R.string.goal_survive, goal.target)
-    GoalKind.NEAR_MISS -> stringResource(R.string.goal_near_miss, goal.target)
-    GoalKind.FUEL -> stringResource(R.string.goal_fuel, goal.target)
-    GoalKind.PLAYS -> stringResource(R.string.goal_plays, goal.target)
+/** The goal's wording ("score %d in one run"…), also used by the home-screen widget. */
+internal fun GoalKind.descriptionRes(): Int = when (this) {
+    GoalKind.SCORE -> R.string.goal_score
+    GoalKind.SURVIVE -> R.string.goal_survive
+    GoalKind.NEAR_MISS -> R.string.goal_near_miss
+    GoalKind.FUEL -> R.string.goal_fuel
+    GoalKind.PLAYS -> R.string.goal_plays
 }
+
+@Composable
+private fun goalDescription(goal: DailyGoal): String = stringResource(goal.kind.descriptionRes(), goal.target)
 
 /** "Today's goal: score 600 in one run  320/600", or "Today's goal complete!" once met. */
 @Composable

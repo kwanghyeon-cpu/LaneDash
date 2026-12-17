@@ -107,4 +107,9 @@
     <string name="paint_locked">%1$d일 연속</string>
     <string name="streak_next_paint">%1$d일 더 연속 출석하면 새 도색</string>
     <string name="paint_unlocked">새 도색 해금: %1$s! 자동차 선택에서 고를 수 있어요</string>
+
+    <!-- Home-screen widget (app only) -->
+    <string name="widget_name">Lane Dash 오늘의 목표</string>
+    <string name="widget_description">오늘의 목표와 연속 출석을 한눈에</string>
+    <string name="widget_streak_start">오늘 달리면 연속 출석 시작</string>
 </resources>

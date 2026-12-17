@@ -110,4 +110,9 @@
     <string name="paint_locked">%1$d days in a row</string>
     <string name="streak_next_paint">%1$d more days in a row for a new paint</string>
     <string name="paint_unlocked">New paint unlocked: %1$s! Pick it on the car screen</string>
+
+    <!-- Home-screen widget (app only) -->
+    <string name="widget_name">Lane Dash: today\'s goal</string>
+    <string name="widget_description">Today\'s goal and your play streak at a glance</string>
+    <string name="widget_streak_start">Play today to start a streak</string>
 </resources>
