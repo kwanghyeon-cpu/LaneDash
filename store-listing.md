@@ -92,9 +92,37 @@ Crashed just short of a record? Watch an ad and keep going from where you were.
 ## 다음 버전 올릴 때 할 일
 
 - [ ] 주소 바꾸기(회사 도메인 khcompany.app, 2026-12-10부터): 스토어 등록정보 → 개인정보처리방침 `https://khcompany.app/LaneDash/privacy-policy`, 웹사이트 `https://khcompany.app/LaneDash/web/`. 옛 github.io 주소도 301로 넘어가니 급하지 않다.
-- [ ] 순위표 규칙 배포(3.3.0 작업, 2026-12-15): `firebase deploy --only firestore:rules --project lanedash-2cc5d`. 점수 상한 200,000, 빈 이름·줄바꿈 이름 막기. 배포 전 `tools/rules-test`로 확인(CLAUDE.md 검증 참고).
+- [x] 순위표 규칙 배포(3.3.0 작업, 2026-12-15 · 3.4.0과 함께 2026-12-17 배포, 내 순위 count 상한 1,000): `firebase deploy --only firestore:rules --project lanedash-2cc5d`. 점수 상한 200,000, 빈 이름·줄바꿈 이름 막기. 배포 전 `tools/rules-test`로 확인(CLAUDE.md 검증 참고).
 - [ ] 데이터 보안: 3.3.0의 Play 인앱 리뷰는 앱이 수집하는 데이터를 바꾸지 않는다(평가는 Google Play가 직접 받음). 데이터 보안 양식은 그대로 두면 된다. 개인정보처리방침은 시행일자 2026-12-15로 고쳤으니 master에 합치면 공개 주소에도 반영된다.
 - [ ] 새 그래픽 이미지 업로드: 스토어 등록정보 → 그래픽 이미지(1024×500)를 `store-assets/feature-graphic-3.2/feature_ko.png`(한국어)·`feature_en.png`(영어)로 바꾼다. 제목을 왼쪽 끝에서 100px 넘게 떨어뜨려 Play의 16:9 카드에서 잘리지 않게 고친 판이다.
+
+---
+
+## 릴리스 노트 — 3.4.0 (versionCode 31)
+
+2026-12-17 새 기능(오늘의 도전, 주간·오늘 순위와 내 순위, 점수 카드 공유, 연속 출석 도색, 홈 화면 위젯, 소리 설정). 검토 중일 수 있는 3.3.1 내용(뒤로 가기 일시정지, 실패 안내·다시 시도)도 합쳤다. 언어별 500자 이내: 한국어 269자, 영어 481자.
+
+<ko-KR>
+새 기능이 가득한 업데이트예요
+• 오늘의 도전: 매일 같은 조건으로 달리고 도전 순위에 도전해요
+• 순위표에 이번 주·오늘 탭이 생기고, TOP 10 밖이어도 내 순위와 상위 몇 %인지 보여요
+• 점수 카드 이미지를 친구에게 공유할 수 있어요
+• 며칠 연속으로 달리면 새 차 도색이 열려요
+• 홈 화면 위젯으로 오늘의 목표와 연속 출석을 확인해요
+• 배경음·효과음 크기를 따로 조절할 수 있어요
+• 게임 중 뒤로 가기는 일시정지, 순위 등록·불러오기 실패 땐 이유와 다시 시도 버튼
+</ko-KR>
+
+<en-US>
+A big update full of new features
+• Daily Challenge: everyone races the same run each day, with its own leaderboard
+• Weekly and Today leaderboard tabs, plus your rank and top % even outside the TOP 10
+• Share your score as a card image
+• Play several days in a row to unlock new car paints
+• Home-screen widget with today's goal and your play streak
+• Separate music and sound-effect volume
+• Back now pauses a run; if sending or loading scores fails, you'll see why and can retry
+</en-US>
 
 ---
 
