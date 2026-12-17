@@ -144,7 +144,7 @@ fun LeaderboardScreen(
         }
         val currentEntries = entries
         if (currentEntries == null) {
-            Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
+            Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 Text(
                     text = stringResource(R.string.leaderboard_loading),
                     style = MaterialTheme.typography.bodyLarge,
@@ -152,7 +152,7 @@ fun LeaderboardScreen(
                 )
             }
         } else if (currentEntries.isEmpty()) {
-            Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
+            Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 val error = loadError
                 if (error != null) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
