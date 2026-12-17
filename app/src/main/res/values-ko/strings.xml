@@ -96,4 +96,15 @@
     <!-- Score card sharing (web: share_card.js) -->
     <string name="share_text_challenge">🚗💨 Lane Dash 오늘의 도전 — %2$s에서 %1$d점! 오늘은 모두 같은 길, 이길 수 있을까요?\n웹에서 바로 플레이 → %3$s\nGoogle Play → %4$s</string>
     <string name="share_card_footer">Google Play와 웹에서 무료로 플레이</string>
+
+    <!-- Streak rewards: car paints (web: same keys in i18n.js) -->
+    <string name="paint_title">도색 · 연속 출석 보상</string>
+    <string name="paint_stock">기본</string>
+    <string name="paint_shift">3일 도색</string>
+    <string name="paint_flip">7일 도색</string>
+    <string name="paint_twist">14일 도색</string>
+    <string name="paint_chrome">30일 크롬</string>
+    <string name="paint_locked">%1$d일 연속</string>
+    <string name="streak_next_paint">%1$d일 더 연속 출석하면 새 도색</string>
+    <string name="paint_unlocked">새 도색 해금: %1$s! 자동차 선택에서 고를 수 있어요</string>
 </resources>

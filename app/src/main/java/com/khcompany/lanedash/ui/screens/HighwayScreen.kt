@@ -95,6 +95,7 @@ import com.khcompany.lanedash.ui.components.rememberRelatedApps
 import com.khcompany.lanedash.game.LeaderboardRepository
 import com.khcompany.lanedash.game.Board
 import com.khcompany.lanedash.game.DailyChallenge
+import com.khcompany.lanedash.game.CarPaint
 import com.khcompany.lanedash.game.LeaderboardRules
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -176,6 +177,10 @@ fun HighwayScreen(
     car: CarOption,
     /** The daily challenge being played (seeded road, one life), or null for a normal run. */
     challenge: DailyChallenge?,
+    /** Streak paint on the player's car (cosmetic). */
+    paint: CarPaint,
+    /** The paint this run's streak day just unlocked, for a game-over line. */
+    paintJustUnlocked: CarPaint?,
     highScore: Int,
     playsToday: Int,
     adManager: AdManager,
@@ -240,7 +245,7 @@ fun HighwayScreen(
 
     LaunchedEffect(Unit) {
         skyline = SpriteCache.load(context, city.spriteName)
-        playerSprite = SpriteCache.load(context, car.rearSpriteName)
+        playerSprite = SpriteCache.loadPainted(context, car.rearSpriteName, paint)
         trafficSprites = TrafficKind.entries.associateWith { SpriteCache.load(context, it.spriteName) }
         ready = true
         engine.start(seed)
@@ -597,6 +602,16 @@ fun HighwayScreen(
                     ),
                     modifier = Modifier.padding(top = 2.dp, bottom = 14.dp),
                 )
+                paintJustUnlocked?.let { unlocked ->
+                    HudIconText(
+                        icon = GameIcon.PALETTE,
+                        text = stringResource(R.string.paint_unlocked, stringResource(unlocked.labelRes())),
+                        color = MaterialTheme.colorScheme.secondary,
+                        style = MaterialTheme.typography.bodyLarge.copy(fontSize = 13.sp, fontWeight = FontWeight.Bold),
+                        iconSize = 16,
+                        modifier = Modifier.padding(bottom = 12.dp),
+                    )
+                }
                 var continueRequested by remember { mutableStateOf(false) }
                 // The daily challenge is one life for everyone: no continue there.
                 if (challenge == null && !engine.usedContinue && adManager.isRewardedReady && !continueRequested) {
@@ -642,7 +657,7 @@ fun HighwayScreen(
                 }
                 Button(
                     onClick = {
-                        val info = ShareCardInfo(engine.score, maxOf(highScore, engine.score), city, car, challenge)
+                        val info = ShareCardInfo(engine.score, maxOf(highScore, engine.score), city, car, challenge, paint)
                         shareScope.launch { shareScoreCard(context, info) }
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.background),
@@ -813,12 +828,19 @@ private fun HighwayRankSection(
     LaunchedEffect(score, fetchAttempt) {
         // Every board the run counts on (all time, this week, today — or the challenge): the name field
         // shows when it makes the TOP 10 of any of them, and the score goes to those.
-        val tops = try {
-            coroutineScope { boards.map { board -> async { board to leaderboardRepository.fetchTopScores(board) } }.awaitAll() }
-        } catch (e: Exception) {
-            android.util.Log.e("Leaderboard", "fetchTopScores failed", e)
-            null
-        }
+        // A board that can't be read is left out; only when none can be read does it say "not connected".
+        val tops = coroutineScope {
+            boards.map { board ->
+                async {
+                    try {
+                        board to leaderboardRepository.fetchTopScores(board)
+                    } catch (e: Exception) {
+                        android.util.Log.e("Leaderboard", "fetchTopScores ${board.kind} failed", e)
+                        null
+                    }
+                }
+            }.awaitAll().filterNotNull()
+        }.takeIf { it.isNotEmpty() }
         fetchFailed = tops == null
         qualifyingBoards = tops.orEmpty().filter { (_, top) -> LeaderboardRules.qualifies(top, score) }.map { it.first }
         qualifies = tops != null && qualifyingBoards.isNotEmpty()

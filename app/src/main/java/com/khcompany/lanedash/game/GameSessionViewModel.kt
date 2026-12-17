@@ -32,6 +32,8 @@ private const val KEY_DAILY_DAY = "daily_day"
 private const val KEY_DAILY_BEST = "daily_best"
 private const val KEY_STREAK_DAY = "streak_day"
 private const val KEY_STREAK = "streak"
+private const val KEY_BEST_STREAK = "best_streak"
+private const val KEY_PAINT = "car_paint"
 
 /** Prefix of the per-board bests ("best:WEEKLY:20261214" -> score), see [GameSessionViewModel.myBest]. */
 private const val KEY_BOARD_BEST_PREFIX = "best:"
@@ -172,7 +174,26 @@ class GameSessionViewModel(application: Application) : AndroidViewModel(applicat
         best = prefs.getInt(KEY_DAILY_BEST, 0),
         streakDay = prefs.getLong(KEY_STREAK_DAY, -1L),
         streak = prefs.getInt(KEY_STREAK, 0),
+        bestStreak = prefs.getInt(KEY_BEST_STREAK, 0),
     )
+
+    /** Longest play streak ever: unlocks car paints (StreakRewards). */
+    var bestStreak by mutableIntStateOf(DailyGoals.bestStreak(dailyState))
+        private set
+
+    /** The paint on every car (cosmetic only), one the streak has unlocked. */
+    var selectedPaint by mutableStateOf(StreakRewards.usable(prefs.getString(KEY_PAINT, null), DailyGoals.bestStreak(dailyState)))
+        private set
+
+    fun selectPaint(paint: CarPaint) {
+        if (!StreakRewards.isUnlocked(paint, bestStreak)) return
+        selectedPaint = paint
+        prefs.edit().putString(KEY_PAINT, paint.id).apply()
+    }
+
+    /** The paint the run that just ended unlocked (its streak day reached a reward), for the game-over line. */
+    var paintJustUnlocked by mutableStateOf<CarPaint?>(null)
+        private set
 
     /** Today's goal, progress toward it and the play streak (see DailyGoals). */
     var daily by mutableStateOf(DailyGoals.view(dailyState, LocalDate.now().toEpochDay()))
@@ -191,12 +212,16 @@ class GameSessionViewModel(application: Application) : AndroidViewModel(applicat
     fun recordRun(score: Int, seconds: Int, nearMisses: Int, fuel: Int) {
         val today = LocalDate.now().toEpochDay()
         val (state, justDone) = DailyGoals.record(dailyState, today, RunStats(score, seconds, nearMisses, fuel, playsToday))
+        val bestBefore = bestStreak
         dailyState = state
+        bestStreak = DailyGoals.bestStreak(state)
+        paintJustUnlocked = StreakRewards.justUnlocked(bestBefore, bestStreak)
         prefs.edit()
             .putLong(KEY_DAILY_DAY, state.day)
             .putInt(KEY_DAILY_BEST, state.best)
             .putLong(KEY_STREAK_DAY, state.streakDay)
             .putInt(KEY_STREAK, state.streak)
+            .putInt(KEY_BEST_STREAK, state.bestStreak)
             .apply()
         daily = DailyGoals.view(state, today)
         goalJustDone = justDone

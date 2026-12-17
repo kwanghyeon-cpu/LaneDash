@@ -466,3 +466,21 @@ html, body {
 #screen-leaderboard:has(.related-card:not(.hidden)) .leaderboard-list { height: calc(100% - 380px); }
 #screen-leaderboard:has(.leaderboard-myrank:not(.hidden)) .leaderboard-list { height: calc(100% - 340px); }
 #screen-leaderboard:has(.leaderboard-myrank:not(.hidden)):has(.related-card:not(.hidden)) .leaderboard-list { height: calc(100% - 430px); }
+
+/* ---------- STREAK PAINTS (car screen chips, home and game-over lines) ---------- */
+.next-paint-line { font-size: 12px; opacity: 0.85; margin-top: 2px; }
+.paint-unlocked { color: var(--secondary); font-weight: bold; }
+.paint-picker { padding: 0 16px; }
+.paint-title { margin: 8px 0 6px; font-size: 13px; color: rgba(244,239,255,0.75); }
+.paint-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+.paint-chip {
+  flex: none; padding: 8px 12px; border: 0; border-radius: 12px; cursor: pointer;
+  background: var(--surface); color: var(--on-bg); font: inherit; font-size: 13px; font-weight: bold;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+}
+.paint-chip[aria-checked="true"] { background: var(--primary); color: var(--bg); }
+.paint-chip:disabled { opacity: 0.5; cursor: default; }
+.paint-chip .paint-days { font-size: 11px; font-weight: normal; }
+.paint-chip .ico { width: 14px; height: 14px; }
+#screen-car .card-grid, #app-frame.portrait #screen-car .card-grid { height: calc(100% - 235px); }
+.paint-row { scrollbar-width: none; } .paint-row::-webkit-scrollbar { display: none; }

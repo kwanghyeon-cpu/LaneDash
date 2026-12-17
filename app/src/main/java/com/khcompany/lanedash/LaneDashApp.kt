@@ -49,6 +49,7 @@ fun LaneDashApp(adManager: AdManager, modifier: Modifier = Modifier) {
                 },
                 challenge = session.todaysChallenge(),
                 challengeBest = session.myBest(Board.challenge(session.todaysChallenge().dayKey)),
+                bestStreak = session.bestStreak,
                 onChallenge = {
                     session.beginChallenge()
                     navController.navigate(Routes.GAME)
@@ -71,6 +72,9 @@ fun LaneDashApp(adManager: AdManager, modifier: Modifier = Modifier) {
             CarSelectScreen(
                 selectedCarId = session.selectedCarId,
                 onSelect = { session.selectCar(it) },
+                paint = session.selectedPaint,
+                bestStreak = session.bestStreak,
+                onSelectPaint = { session.selectPaint(it) },
                 onStart = {
                     session.saveRide()
                     navController.navigate(Routes.GAME)
@@ -82,6 +86,8 @@ fun LaneDashApp(adManager: AdManager, modifier: Modifier = Modifier) {
                 city = GameCatalog.cityById(session.runCityId),
                 car = GameCatalog.carById(session.runCarId),
                 challenge = session.activeChallenge,
+                paint = session.selectedPaint,
+                paintJustUnlocked = session.paintJustUnlocked,
                 highScore = session.runBest,
                 playsToday = session.playsToday,
                 adManager = adManager,

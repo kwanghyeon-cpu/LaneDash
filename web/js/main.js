@@ -102,6 +102,53 @@ function loadDailyState() {
 }
 let dailyState = loadDailyState();
 
+// ---------- STREAK PAINTS (CAR_PAINTS in daily.js, StreakRewards.kt) ----------
+const PAINT_KEY = 'lane_dash_paint';
+let selectedPaint = usablePaint(localStorage.getItem(PAINT_KEY), bestStreakOf(dailyState));
+
+// Recolored car sprites, made once per sprite and paint: the pixels go through the paint's color
+// matrix, then back into an <img> so every drawing path (road, car cards, share card) takes it as is.
+const paintedImages = {};
+function paintedSprite(path, paint) {
+  if (paint.id === 'stock') return path;
+  const key = `${path}#${paint.id}`;
+  if (paintedImages[key]) return key;
+  const base = preloadImage(path);
+  const out = new Image();
+  paintedImages[key] = out;
+  images[key] = out;
+  const make = () => {
+    try {
+      const c = document.createElement('canvas');
+      c.width = base.naturalWidth;
+      c.height = base.naturalHeight;
+      const g = c.getContext('2d');
+      g.drawImage(base, 0, 0);
+      const data = g.getImageData(0, 0, c.width, c.height);
+      const px = data.data;
+      const m = paintMatrix(paint);
+      for (let i = 0; i < px.length; i += 4) {
+        const r = px[i], gg = px[i + 1], b = px[i + 2];
+        px[i] = m[0] * r + m[1] * gg + m[2] * b;
+        px[i + 1] = m[5] * r + m[6] * gg + m[7] * b;
+        px[i + 2] = m[10] * r + m[11] * gg + m[12] * b;
+      }
+      g.putImageData(data, 0, 0);
+      out.src = c.toDataURL('image/png');
+    } catch (e) {
+      console.warn('paint failed', e);
+      out.src = base.src;
+    }
+  };
+  if (base.complete && base.naturalWidth) make(); else base.addEventListener('load', make, { once: true });
+  return key;
+}
+
+/** A car as drawn: its rear sprite swapped for the painted one. */
+function paintedCar(car) {
+  return { ...car, rearSprite: paintedSprite(car.rearSprite, selectedPaint) };
+}
+
 /** Fills a goal line: "Today's goal: score 600 in one run  320/600", or "Today's goal complete!". */
 function renderGoalLine(el, view, justDone) {
   const icon = document.createElement('span');
@@ -126,11 +173,23 @@ function refreshHomeDaily() {
   } else {
     streakEl.replaceChildren();
   }
+  // The next streak reward (a car paint), counted on today's streak.
+  const nextEl = document.getElementById('home-next-paint');
+  const next = nextPaint(bestStreakOf(dailyState));
+  const left = next ? next.days - view.streak : 0;
+  if (left > 0) {
+    nextEl.innerHTML = '<span data-icon="palette"></span>';
+    nextEl.append(t('streak_next_paint', left));
+    hydrateIcons(nextEl);
+  } else {
+    nextEl.replaceChildren();
+  }
 }
 
 /** Call at every game over, after the run is counted for today. */
 function recordDailyGoal(playsToday) {
   const today = localEpochDay();
+  const streakBefore = bestStreakOf(dailyState);
   const r = recordDailyRun(dailyState, today, {
     score: engine.score,
     seconds: Math.floor(engine.elapsedSeconds),
@@ -141,6 +200,15 @@ function recordDailyGoal(playsToday) {
   dailyState = r.state;
   localStorage.setItem(DAILY_KEY, JSON.stringify(dailyState));
   renderGoalLine(document.getElementById('gameover-goal'), dailyView(dailyState, today), r.justDone);
+  const unlocked = paintJustUnlocked(streakBefore, bestStreakOf(dailyState));
+  const paintLine = document.getElementById('gameover-paint');
+  if (unlocked) {
+    paintLine.innerHTML = '<span data-icon="palette"></span>';
+    paintLine.append(t('paint_unlocked', t('paint_' + unlocked.id)));
+    hydrateIcons(paintLine);
+  } else {
+    paintLine.replaceChildren();
+  }
 }
 
 function recordPlayAndGetToday() {
@@ -178,7 +246,7 @@ function myBest(board) {
 }
 
 function runCity() { return cityById(activeChallenge ? activeChallenge.cityId : state.selectedCityId); }
-function runCar() { return carById(activeChallenge ? activeChallenge.carId : state.selectedCarId); }
+function runCar() { return paintedCar(carById(activeChallenge ? activeChallenge.carId : state.selectedCarId)); }
 /** BEST in the HUD: today's challenge best during a challenge, else the all-time best. */
 function runBest() { return activeChallenge ? myBest(boardChallenge(activeChallenge.dayKey)) : state.highScore; }
 
@@ -373,16 +441,51 @@ function buildCarGrid() {
     grid.appendChild(card);
 
     const canvas = card.querySelector('canvas');
+    const sprite = paintedCar(car).rearSprite;
     const draw = () => {
       const ctx = canvas.getContext('2d');
       const w = canvas.width, h = canvas.height;
       ctx.clearRect(0, 0, w, h);
       // The rear view, bottom-anchored, scaled to fit the card.
-      drawFittedSprite(ctx, images[car.rearSprite], w / 2, h * 0.46, w * 0.8, h * 0.92);
+      drawFittedSprite(ctx, images[sprite], w / 2, h * 0.46, w * 0.8, h * 0.92);
     };
     draw();
-    images[car.rearSprite].addEventListener('load', draw, { once: true });
+    images[sprite].addEventListener('load', draw, { once: true });
   }
+  buildPaintRow();
+}
+
+/** Paint chips under the cars: earned ones can be picked, locked ones say how many days they need. */
+function buildPaintRow() {
+  const row = document.getElementById('paint-row');
+  row.replaceChildren();
+  const best = bestStreakOf(dailyState);
+  for (const paint of CAR_PAINTS) {
+    const unlocked = paintUnlocked(paint, best);
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'paint-chip';
+    chip.setAttribute('role', 'radio');
+    chip.setAttribute('aria-checked', String(paint.id === selectedPaint.id));
+    chip.disabled = !unlocked;
+    const name = document.createElement('span');
+    if (!unlocked) name.innerHTML = '<span data-icon="lock"></span> ';
+    name.append(t('paint_' + paint.id));
+    chip.appendChild(name);
+    if (!unlocked) {
+      const days = document.createElement('span');
+      days.className = 'paint-days';
+      days.textContent = t('paint_locked', paint.days);
+      chip.appendChild(days);
+    }
+    chip.addEventListener('click', () => {
+      selectedPaint = paint;
+      localStorage.setItem(PAINT_KEY, paint.id);
+      buildCarGrid();
+    });
+    row.appendChild(chip);
+  }
+  hydrateIcons(row);
 }
 
 document.getElementById('btn-car-start').addEventListener('click', () => {
@@ -534,7 +637,14 @@ function checkTopTen(score) {
   topLine.textContent = '';
   qualifyingBoards = [];
   const boards = lastRunBoards;
-  Promise.all(boards.map((board) => fetchTopScores(board).then((top) => ({ board, top }))))
+  // A board that can't be read is left out; only when none can be read does it say "not connected".
+  Promise.allSettled(boards.map((board) => fetchTopScores(board).then((top) => ({ board, top }))))
+    .then(results => {
+      const tops = results.filter((r) => r.status === 'fulfilled').map((r) => r.value);
+      results.filter((r) => r.status === 'rejected').forEach((r) => console.warn('a board could not be read', r.reason));
+      if (!tops.length) throw results[0].reason;
+      return tops;
+    })
     .then(tops => {
       if (score !== lastRunScore) return; // a retry/new run started while this was in flight
       qualifyingBoards = tops.filter(({ top }) => qualifiesForTop(top, score)).map(({ board }) => board);
@@ -596,7 +706,7 @@ document.getElementById('btn-share').addEventListener('click', async () => {
       cityName,
       carName: t('car_' + car.id),
       challenge: !!activeChallenge,
-      carSrc: car.rearSprite + '?v=' + ASSET_VERSION,
+      carSrc: images[car.rearSprite] ? images[car.rearSprite].src : car.rearSprite,
       sceneSrc: 'assets/ui/home_portrait.webp?v=3',
     }, text);
     if (result === 'copied') {

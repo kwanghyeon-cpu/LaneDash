@@ -99,4 +99,15 @@
     <!-- Score card sharing (web: share_card.js) -->
     <string name="share_text_challenge">🚗💨 Lane Dash daily challenge — %1$d points in %2$s! Same road for everyone today, can you beat it?\nPlay in your browser → %3$s\nGoogle Play → %4$s</string>
     <string name="share_card_footer">Free on Google Play and in your browser</string>
+
+    <!-- Streak rewards: car paints (web: same keys in i18n.js) -->
+    <string name="paint_title">Paint · earned with your play streak</string>
+    <string name="paint_stock">Stock</string>
+    <string name="paint_shift">3-day paint</string>
+    <string name="paint_flip">7-day paint</string>
+    <string name="paint_twist">14-day paint</string>
+    <string name="paint_chrome">30-day chrome</string>
+    <string name="paint_locked">%1$d days in a row</string>
+    <string name="streak_next_paint">%1$d more days in a row for a new paint</string>
+    <string name="paint_unlocked">New paint unlocked: %1$s! Pick it on the car screen</string>
 </resources>

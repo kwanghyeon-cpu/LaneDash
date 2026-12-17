@@ -13,8 +13,11 @@ data class DailyGoal(val kind: GoalKind, val target: Int)
 /** What one finished run achieved, plus how many runs were finished today including it. */
 data class RunStats(val score: Int, val seconds: Int, val nearMisses: Int, val fuel: Int, val playsToday: Int)
 
-/** Saved between launches: best progress toward [day]'s goal, and the last day played + streak length. */
-data class DailyState(val day: Long = -1, val best: Int = 0, val streakDay: Long = -1, val streak: Int = 0)
+/**
+ * Saved between launches: best progress toward [day]'s goal, the last day played + streak length, and the
+ * longest streak ever ([bestStreak], which unlocks car paints, see StreakRewards).
+ */
+data class DailyState(val day: Long = -1, val best: Int = 0, val streakDay: Long = -1, val streak: Int = 0, val bestStreak: Int = 0)
 
 /** What the screens show for [goal] today. [streak] counts days in a row with a finished run (0 if broken). */
 data class DailyView(val goal: DailyGoal, val progress: Int, val done: Boolean, val streak: Int)
@@ -39,6 +42,9 @@ object DailyGoals {
         GoalKind.PLAYS -> run.playsToday
     }
 
+    /** The longest streak so far (states saved before bestStreak existed still count their current streak). */
+    fun bestStreak(state: DailyState): Int = maxOf(state.bestStreak, state.streak)
+
     fun view(state: DailyState, today: Long): DailyView {
         val goal = goalFor(today)
         val progress = if (state.day == today) state.best else 0
@@ -57,6 +63,7 @@ object DailyGoals {
             else -> 1
         }
         val justDone = before < goal.target && best >= goal.target
-        return DailyState(day = today, best = best, streakDay = today, streak = streak) to justDone
+        val bestStreak = maxOf(bestStreak(state), streak)
+        return DailyState(day = today, best = best, streakDay = today, streak = streak, bestStreak = bestStreak) to justDone
     }
 }

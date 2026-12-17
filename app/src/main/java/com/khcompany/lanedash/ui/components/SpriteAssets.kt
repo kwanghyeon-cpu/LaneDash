@@ -1,7 +1,15 @@
 package com.khcompany.lanedash.ui.components
 
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Canvas as AndroidCanvas
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
+import android.graphics.Paint
+import androidx.compose.ui.graphics.asAndroidBitmap
+import com.khcompany.lanedash.game.CarPaint
+import com.khcompany.lanedash.game.StreakRewards
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -37,6 +45,29 @@ object SpriteCache {
         }
     }
 
+    /**
+     * The sprite recolored with a streak paint (StreakRewards.colorMatrix), made once and cached like the
+     * plain one. STOCK is the plain sprite.
+     */
+    suspend fun loadPainted(context: Context, name: String, paint: CarPaint): ImageBitmap? {
+        if (paint == CarPaint.STOCK) return load(context, name)
+        val key = "$name#${paint.id}"
+        cache[key]?.let { return it }
+        val base = load(context, name) ?: return null
+        return withContext(Dispatchers.Default) {
+            cache[key] ?: recolor(base.asAndroidBitmap(), paint).asImageBitmap().also { cache[key] = it }
+        }
+    }
+
+    private fun recolor(src: Bitmap, paint: CarPaint): Bitmap {
+        val out = Bitmap.createBitmap(src.width, src.height, Bitmap.Config.ARGB_8888)
+        val p = Paint(Paint.FILTER_BITMAP_FLAG).apply {
+            colorFilter = ColorMatrixColorFilter(ColorMatrix(StreakRewards.colorMatrix(paint)))
+        }
+        AndroidCanvas(out).drawBitmap(src, 0f, 0f, p)
+        return out
+    }
+
     private fun decode(context: Context, name: String): ImageBitmap? {
         val id = context.resources.getIdentifier(name, "drawable", context.packageName)
         if (id == 0) return null
@@ -50,10 +81,11 @@ object SpriteCache {
  * such drawable exists, so callers fall back to procedural art until the real sprite is there.
  */
 @Composable
-fun rememberOptionalSprite(name: String): ImageBitmap? {
+fun rememberOptionalSprite(name: String, paint: CarPaint = CarPaint.STOCK): ImageBitmap? {
     val context = LocalContext.current.applicationContext
-    val sprite by produceState(initialValue = SpriteCache.peek(name), name) {
-        if (value == null) value = SpriteCache.load(context, name)
+    val key = if (paint == CarPaint.STOCK) name else "$name#${paint.id}"
+    val sprite by produceState(initialValue = SpriteCache.peek(key), name, paint) {
+        value = SpriteCache.peek(key) ?: SpriteCache.loadPainted(context, name, paint)
     }
     return sprite
 }

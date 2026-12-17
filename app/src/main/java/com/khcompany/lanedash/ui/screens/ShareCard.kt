@@ -20,6 +20,10 @@ import com.khcompany.lanedash.R
 import com.khcompany.lanedash.game.CarOption
 import com.khcompany.lanedash.game.CityTheme
 import com.khcompany.lanedash.game.DailyChallenge
+import com.khcompany.lanedash.game.CarPaint
+import com.khcompany.lanedash.game.StreakRewards
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -31,6 +35,7 @@ data class ShareCardInfo(
     val city: CityTheme,
     val car: CarOption,
     val challenge: DailyChallenge?,
+    val paint: CarPaint = CarPaint.STOCK,
 )
 
 private const val CARD_W = 1080
@@ -152,7 +157,11 @@ private fun drawCard(context: Context, info: ShareCardInfo): Bitmap {
         )
         canvas.drawOval(RectF(center - 260f, bottom - 60f, center + 260f, bottom + 40f), paint)
         paint.shader = null
+        if (info.paint != CarPaint.STOCK) {
+            paint.colorFilter = ColorMatrixColorFilter(ColorMatrix(StreakRewards.colorMatrix(info.paint)))
+        }
         canvas.drawBitmap(car, null, RectF(center - w / 2f, bottom - h, center + w / 2f, bottom), paint)
+        paint.colorFilter = null
         car.recycle()
     }
     paint.typeface = bold

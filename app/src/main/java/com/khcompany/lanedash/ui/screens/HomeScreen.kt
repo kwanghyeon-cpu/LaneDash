@@ -44,6 +44,7 @@ import com.khcompany.lanedash.R
 import com.khcompany.lanedash.game.DailyChallenge
 import com.khcompany.lanedash.game.DailyView
 import com.khcompany.lanedash.game.GameCatalog
+import com.khcompany.lanedash.game.StreakRewards
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.ui.draw.clip
@@ -64,6 +65,7 @@ fun HomeScreen(
     challenge: DailyChallenge? = null,
     challengeBest: Int = 0,
     onChallenge: (() -> Unit)? = null,
+    bestStreak: Int = 0,
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
         // Anchored to the bottom so the car (about 90% down) is never cropped; the picture keeps spare sky on top for the logo.
@@ -128,6 +130,20 @@ fun HomeScreen(
                     val lineStyle = MaterialTheme.typography.bodyLarge.copy(fontSize = 14.sp)
                     DailyGoalLine(daily, MaterialTheme.colorScheme.onBackground, MaterialTheme.colorScheme.primary, lineStyle)
                     StreakLine(daily.streak, MaterialTheme.colorScheme.secondary, lineStyle, Modifier.padding(top = 4.dp))
+                    // The next streak reward (a car paint), counted on today's streak.
+                    StreakRewards.nextReward(bestStreak)?.let { next ->
+                        val left = next.days - daily.streak
+                        if (left > 0) {
+                            HudIconText(
+                                GameIcon.PALETTE,
+                                stringResource(R.string.streak_next_paint, left),
+                                MaterialTheme.colorScheme.onBackground.copy(alpha = 0.85f),
+                                lineStyle.copy(fontSize = 12.sp),
+                                iconSize = 14,
+                                modifier = Modifier.padding(top = 4.dp),
+                            )
+                        }
+                    }
                 }
             }
             // The daily challenge: today's city and car on a road that is the same for everyone.

@@ -865,3 +865,50 @@ test('qualifying, points to the TOP 10 and my rank', () => {
   assert.ok(!lb.showsMyRank(full, 2000));
   assert.ok(!lb.showsMyRank(full.slice(0, 5), 500));
 });
+
+// ---------- streak paints (web/js/daily.js; same cases as StreakRewardsTest.kt) ----------
+function loadPaints() {
+  const src = fs.readFileSync(path.join(jsDir, 'daily.js'), 'utf8');
+  const ctx = vm.createContext({ Math, Date, String });
+  vm.runInContext(src + '\n;globalThis.__api = { CAR_PAINTS, paintById, paintUnlocked, nextPaint, paintJustUnlocked, usablePaint, paintMatrix, recordDailyRun, bestStreakOf, EMPTY_DAILY };', ctx);
+  return ctx.__api;
+}
+const paints = loadPaints();
+
+test('paints unlock with the best streak, and a streak day can unlock one', () => {
+  const p = (id) => paints.paintById(id);
+  assert.ok(paints.paintUnlocked(p('stock'), 0));
+  assert.ok(!paints.paintUnlocked(p('shift'), 2));
+  assert.ok(paints.paintUnlocked(p('shift'), 3));
+  assert.equal(paints.nextPaint(0).id, 'shift');
+  assert.equal(paints.nextPaint(3).id, 'flip');
+  assert.equal(paints.nextPaint(30), null);
+  assert.equal(paints.paintJustUnlocked(2, 3).id, 'shift');
+  assert.equal(paints.paintJustUnlocked(3, 4), null);
+  assert.equal(paints.usablePaint('flip', 7).id, 'flip');
+  assert.equal(paints.usablePaint('flip', 6).id, 'stock');
+  assert.equal(paints.usablePaint('nope', 99).id, 'stock');
+});
+
+test('paint matrices match the app', () => {
+  const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-3, `${a} vs ${b}`);
+  const id = paints.paintMatrix(paints.paintById('stock'));
+  [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0].forEach((v, i) => near(id[i], v));
+  const flip = paints.paintMatrix(paints.paintById('flip'));
+  [[0, -0.574], [1, 1.43], [2, 0.144], [6, 0.43], [7, 0.144], [10, 0.426], [11, 1.43], [12, -0.856]].forEach(([i, v]) => near(flip[i], v));
+  const chrome = paints.paintMatrix(paints.paintById('chrome'));
+  near(chrome[0], 0.3443);
+  near(chrome[12], 0.2054);
+  assert.equal(chrome[18], 1);
+});
+
+test('the best streak outlives a broken streak', () => {
+  let s = paints.EMPTY_DAILY;
+  const run = { score: 0, seconds: 0, nearMisses: 0, fuel: 0, playsToday: 1 };
+  for (let d = 0; d < 4; d++) s = paints.recordDailyRun(s, 100 + d, run).state;
+  assert.equal(s.bestStreak, 4);
+  s = paints.recordDailyRun(s, 110, run).state;
+  assert.equal(s.streak, 1);
+  assert.equal(paints.bestStreakOf(s), 4);
+  assert.equal(paints.bestStreakOf({ streakDay: 1, streak: 5 }), 5);
+});
