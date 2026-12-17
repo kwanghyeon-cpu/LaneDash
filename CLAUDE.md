@@ -24,7 +24,7 @@ Android 앱(Kotlin, Jetpack Compose)과 웹 버전(HTML5/JS)이 같은 엔진 �
 - 아이템: 연료통, 방어막(6초), 자석(8초). 근접 회피 보너스. 게임오버 전면광고(10판마다), 보상형 "광고 보고 계속하기"(판당 1회).
 - 오늘의 목표·연속 출석: `game/DailyGoals.kt` ↔ `web/js/daily.js`(날짜마다 목표 5가지 중 하나, 같은 날 앱·웹 같은 목표). 홈 화면과 게임오버에 표시. 목표 수치를 바꾸면 양쪽 테스트를 같이 맞춘다.
 - 오늘의 도전: `game/DailyChallenge.kt` ↔ `web/js/daily.js`. UTC 날짜("YYYYMMDD")로 도시·자동차·도로 시드(mulberry32)를 정해 모두 같은 길, 광고 이어하기 없음. 점수는 도전 순위표에만(BEST에는 안 들어감).
-- 순위표 탭: 전체(`scores_highway`)·이번 주(`weekly_highway/{월요일}/scores`)·오늘(`daily_highway/{날짜}/scores`)·도전(`challenge_highway/{날짜}/scores`), 모두 {name, score}. TOP 10 밖이면 기기의 내 최고 점수로 "n위 · 상위 x%"(count, 10,000 상한, 웹은 REST). 규칙과 `tools/rules-test`를 같이 고친다.
+- 순위표 탭: 전체(`scores_highway`)·이번 주(`weekly_highway/{월요일}/scores`)·오늘(`daily_highway/{날짜}/scores`)·도전(`challenge_highway/{날짜}/scores`), 모두 {name, score}. TOP 10 밖이면 기기의 내 최고 점수로 "n위 · 상위 x%"(count, 1,000 상한 — 넘으면 "1,000위 밖", 웹은 REST). 규칙과 `tools/rules-test`를 같이 고친다.
 - 연속 출석 보상: 최고 연속 3·7·14·30일에 자동차 도색(색 행렬, 외형만) 해금 — `game/StreakRewards.kt` ↔ `CAR_PAINTS`(daily.js). 자동차 선택 화면에서 고름.
 - 점수 카드 이미지 공유: `ui/screens/ShareCard.kt`(FileProvider) ↔ `web/js/share-card.js`. 소리 설정: `audio/SoundSettings.kt`(홈 오른쪽 위·일시정지). 홈 위젯: `widget/DailyGoalWidget.kt`(RemoteViews, 앱만).
 - 첫 판에서 고른 도시·자동차를 기억해 다음부터 PLAY가 바로 출발한다(홈의 "도시·자동차 바꾸기"로 다시 고름). 인앱 리뷰는 새 최고 기록 때만(`review/ReviewPrompter.kt`, 8판 이상·60일 간격·광고 직후 제외).

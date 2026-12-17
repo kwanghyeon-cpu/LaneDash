@@ -86,12 +86,13 @@ const reads = [
   ['weekly 100', () => listStatus(`/weekly_highway/${monday}`, 'scores', 100), false],
   ['today top 10', () => listStatus(`/daily_highway/${today}`, 'scores', 10), true],
   ['challenge top 10', () => listStatus(`/challenge_highway/${today}`, 'scores', 10), true],
-  ['all-time rank count', () => countStatus('', 'scores_highway', 10000, 500), true],
-  ['all-time total count', () => countStatus('', 'scores_highway', 10000), true],
-  ['weekly rank count', () => countStatus(`/weekly_highway/${monday}`, 'scores', 10000, 500), true],
-  ['challenge rank count', () => countStatus(`/challenge_highway/${today}`, 'scores', 10000, 500), true],
+  ['all-time rank count', () => countStatus('', 'scores_highway', 1000, 500), true],
+  ['all-time total count', () => countStatus('', 'scores_highway', 1000), true],
+  ['weekly rank count', () => countStatus(`/weekly_highway/${monday}`, 'scores', 1000, 500), true],
+  ['challenge rank count', () => countStatus(`/challenge_highway/${today}`, 'scores', 1000, 500), true],
   ['count without a cap', () => countStatus('', 'scores_highway', 0, 500), false],
-  ['count over the cap', () => countStatus('', 'scores_highway', 20000, 500), false],
+  ['count over the cap', () => countStatus('', 'scores_highway', 2000, 500), false],
+  ['count at the old 10,000 cap', () => countStatus('', 'scores_highway', 10000, 500), false],
   ['list at the cap size is the count cap too', () => listStatus('', 'scores_highway', 500), false],
 ];
 for (const [label, run, want] of reads) {

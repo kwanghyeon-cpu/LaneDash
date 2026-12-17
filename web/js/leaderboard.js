@@ -22,7 +22,7 @@ const leaderboardDb = firebase.firestore();
 const SCORES_COLLECTION = 'scores_highway';
 const LEADERBOARD_TOP = 10;
 /** Rank counts stop here (firestore.rules rankCap(), LeaderboardRules.RANK_COUNT_CAP). */
-const RANK_COUNT_CAP = 10000;
+const RANK_COUNT_CAP = 1000;
 
 /** A board: { kind: 'ALL_TIME' | 'WEEKLY' | 'TODAY' | 'CHALLENGE', key: '' | 'YYYYMMDD' }. */
 const BOARD_ALL_TIME = { kind: 'ALL_TIME', key: '' };

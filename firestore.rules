@@ -29,7 +29,7 @@ service cloud.firestore {
     // rank count: count() of the scores above yours, capped at rankCap() entries (Leaderboard.kt
     // RANK_COUNT_CAP and web/js/leaderboard.js). A count query is checked like the list it counts.
     function rankCap() {
-      return 10000;
+      return 1000;
     }
 
     function readableList() {

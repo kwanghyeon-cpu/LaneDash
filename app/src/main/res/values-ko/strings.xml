@@ -91,7 +91,7 @@
     <string name="board_today">오늘</string>
     <string name="board_challenge">도전</string>
     <string name="my_rank">내 최고 %1$d점 · %2$d위 · 상위 %3$d%%</string>
-    <string name="my_rank_capped">내 최고 %1$d점 · %2$d위 밖</string>
+    <string name="my_rank_capped">내 최고 %1$d점 · %2$,d위 밖</string>
 
     <!-- Score card sharing (web: share_card.js) -->
     <string name="share_text_challenge">🚗💨 Lane Dash 오늘의 도전 — %2$s에서 %1$d점! 오늘은 모두 같은 길, 이길 수 있을까요?\n웹에서 바로 플레이 → %3$s\nGoogle Play → %4$s</string>

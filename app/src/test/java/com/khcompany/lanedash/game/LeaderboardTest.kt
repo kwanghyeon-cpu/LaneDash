@@ -68,7 +68,9 @@ class LeaderboardTest {
         assertEquals(26, LeaderboardRules.topPercent(rank)) // 51/200 = 25.5% -> 26
         assertEquals(1, LeaderboardRules.topPercent(BoardRank(1, 100000, false)))
         assertEquals(100, LeaderboardRules.topPercent(LeaderboardRules.rankFrom(5, 0)))
-        assertTrue(LeaderboardRules.rankFrom(LeaderboardRules.RANK_COUNT_CAP, 10_000).capped)
+        assertTrue(LeaderboardRules.rankFrom(LeaderboardRules.RANK_COUNT_CAP, 1_000).capped)
+        assertTrue(!LeaderboardRules.rankFrom(LeaderboardRules.RANK_COUNT_CAP - 1, 5_000).capped)
+        assertEquals(1_000, LeaderboardRules.RANK_COUNT_CAP)
     }
 
     @Test

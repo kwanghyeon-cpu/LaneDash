@@ -859,7 +859,9 @@ test('qualifying, points to the TOP 10 and my rank', () => {
   assert.equal(lb.topPercent(r), 26);
   assert.equal(lb.topPercent({ rank: 1, total: 100000 }), 1);
   assert.equal(lb.topPercent(lb.rankFrom(5, 0)), 100);
-  assert.ok(lb.rankFrom(lb.RANK_COUNT_CAP, 10000).capped);
+  assert.ok(lb.rankFrom(lb.RANK_COUNT_CAP, 1000).capped);
+  assert.ok(!lb.rankFrom(lb.RANK_COUNT_CAP - 1, 5000).capped);
+  assert.equal(lb.RANK_COUNT_CAP, 1000);
   assert.ok(lb.showsMyRank(full, 500));
   assert.ok(!lb.showsMyRank(full, 0));
   assert.ok(!lb.showsMyRank(full, 2000));
