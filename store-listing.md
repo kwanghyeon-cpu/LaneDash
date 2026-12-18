@@ -98,6 +98,36 @@ Crashed just short of a record? Watch an ad and keep going from where you were.
 
 ---
 
+## 릴리스 노트 — 3.4.1 (versionCode 32)
+
+2026-12-18 점검 수정(순위표에 참가자가 상한 1,000명에 닿으면 상위 % 없이 순위만). 3.4.0이 아직 검토 중이면 이 버전으로 바꾸므로 3.4.0 내용을 합쳤다. 언어별 500자 이내: 한국어 311자, 영어 491자.
+
+<ko-KR>
+새 기능이 가득한 업데이트예요
+• 오늘의 도전: 매일 같은 조건으로 달리고 도전 순위에 도전해요
+• 순위표에 이번 주·오늘 탭이 생기고, TOP 10 밖이어도 내 순위와 상위 몇 %인지 보여요
+• 점수 카드 이미지를 친구에게 공유할 수 있어요
+• 며칠 연속으로 달리면 새 차 도색이 열려요
+• 홈 화면 위젯으로 오늘의 목표와 연속 출석을 확인해요
+• 배경음·효과음 크기를 따로 조절할 수 있어요
+• 게임 중 뒤로 가기는 일시정지, 순위 등록·불러오기 실패 땐 이유와 다시 시도 버튼
+• 참가자가 아주 많은 순위표에서는 상위 % 대신 순위만 정확히 보여 줘요
+</ko-KR>
+
+<en-US>
+Packed with new features
+• Daily Challenge: everyone races the same run each day, with its own board
+• Weekly and Today tabs, plus your rank and top % even outside the TOP 10
+• Share your score card
+• Play several days in a row to unlock new car paints
+• Home-screen widget with today's goal and your streak
+• Separate music and effects volume
+• Back pauses a run; if sending or loading scores fails, you see why and can retry
+• On very busy boards you see your rank without an inexact top %
+</en-US>
+
+---
+
 ## 릴리스 노트 — 3.4.0 (versionCode 31)
 
 2026-12-17 새 기능(오늘의 도전, 주간·오늘 순위와 내 순위, 점수 카드 공유, 연속 출석 도색, 홈 화면 위젯, 소리 설정). 검토 중일 수 있는 3.3.1 내용(뒤로 가기 일시정지, 실패 안내·다시 시도)도 합쳤다. 언어별 500자 이내: 한국어 269자, 영어 481자.
