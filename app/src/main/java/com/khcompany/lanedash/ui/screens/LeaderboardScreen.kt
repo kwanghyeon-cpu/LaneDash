@@ -197,7 +197,12 @@ fun LeaderboardScreen(
                 text = if (rank.capped) {
                     stringResource(R.string.my_rank_capped, best, LeaderboardRules.RANK_COUNT_CAP)
                 } else {
-                    stringResource(R.string.my_rank, best, rank.rank, LeaderboardRules.topPercent(rank))
+                    val percent = LeaderboardRules.topPercent(rank)
+                    if (percent != null) {
+                        stringResource(R.string.my_rank, best, rank.rank, percent)
+                    } else {
+                        stringResource(R.string.my_rank_no_percent, best, rank.rank)
+                    }
                 },
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.secondary,

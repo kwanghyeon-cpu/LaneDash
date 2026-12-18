@@ -91,6 +91,7 @@
     <string name="board_today">오늘</string>
     <string name="board_challenge">도전</string>
     <string name="my_rank">내 최고 %1$d점 · %2$d위 · 상위 %3$d%%</string>
+    <string name="my_rank_no_percent">내 최고 %1$d점 · %2$d위</string>
     <string name="my_rank_capped">내 최고 %1$d점 · %2$,d위 밖</string>
 
     <!-- Score card sharing (web: share_card.js) -->

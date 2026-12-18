@@ -857,7 +857,10 @@ test('qualifying, points to the TOP 10 and my rank', () => {
   const r = lb.rankFrom(50, 200);
   assert.deepEqual([r.rank, r.total, r.capped], [51, 200, false]);
   assert.equal(lb.topPercent(r), 26);
-  assert.equal(lb.topPercent({ rank: 1, total: 100000 }), 1);
+  assert.equal(lb.topPercent({ rank: 1, total: 999 }), 1);
+  // The board count stops at the cap: no share then, it would be inflated.
+  assert.equal(lb.topPercent({ rank: 500, total: 1000 }), null);
+  assert.equal(lb.topPercent(lb.rankFrom(499, 1000)), null);
   assert.equal(lb.topPercent(lb.rankFrom(5, 0)), 100);
   assert.ok(lb.rankFrom(lb.RANK_COUNT_CAP, 1000).capped);
   assert.ok(!lb.rankFrom(lb.RANK_COUNT_CAP - 1, 5000).capped);

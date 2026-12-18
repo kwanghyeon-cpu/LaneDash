@@ -91,8 +91,12 @@ function rankFrom(above, total) {
   return { rank, total: Math.max(total, rank), capped: above >= RANK_COUNT_CAP };
 }
 
-/** "Top x%": rank as a share of the board, rounded up, 1..100 (LeaderboardRules.topPercent). */
+/**
+ * "Top x%": rank as a share of the board, rounded up, 1..100 (LeaderboardRules.topPercent).
+ * Null when the board size reached RANK_COUNT_CAP: the count stopped there, so the share would be inflated.
+ */
 function topPercent(r) {
+  if (r.total >= RANK_COUNT_CAP) return null;
   return Math.min(100, Math.max(1, Math.ceil((r.rank * 100) / r.total)));
 }
 

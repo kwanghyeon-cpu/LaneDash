@@ -66,7 +66,10 @@ class LeaderboardTest {
         assertEquals(51, rank.rank) // 1510..2000 are above: 50 scores
         assertEquals(200, rank.total)
         assertEquals(26, LeaderboardRules.topPercent(rank)) // 51/200 = 25.5% -> 26
-        assertEquals(1, LeaderboardRules.topPercent(BoardRank(1, 100000, false)))
+        assertEquals(1, LeaderboardRules.topPercent(BoardRank(1, 999, false)))
+        // The board count stops at the cap: no share then, it would be inflated (500th of 5,000 is not "top 50%").
+        assertNull(LeaderboardRules.topPercent(BoardRank(500, 1_000, false)))
+        assertNull(LeaderboardRules.topPercent(LeaderboardRules.rankFrom(499, 1_000)))
         assertEquals(100, LeaderboardRules.topPercent(LeaderboardRules.rankFrom(5, 0)))
         assertTrue(LeaderboardRules.rankFrom(LeaderboardRules.RANK_COUNT_CAP, 1_000).capped)
         assertTrue(!LeaderboardRules.rankFrom(LeaderboardRules.RANK_COUNT_CAP - 1, 5_000).capped)

@@ -860,7 +860,9 @@ function showLeaderboardScreen(highlightName, highlightScore, kind = 'ALL_TIME')
         rankOnBoard(board, best)
           .then((r) => {
             if (request !== leaderboardRequest) return;
-            myRankLine.textContent = r.capped ? t('my_rank_capped', best, RANK_COUNT_CAP.toLocaleString('en-US')) : t('my_rank', best, r.rank, topPercent(r));
+            const percent = topPercent(r);
+            myRankLine.textContent = r.capped ? t('my_rank_capped', best, RANK_COUNT_CAP.toLocaleString('en-US'))
+              : percent == null ? t('my_rank_no_percent', best, r.rank) : t('my_rank', best, r.rank, percent);
             myRankLine.classList.remove('hidden');
           })
           .catch((e) => console.warn('rank count failed', e));
